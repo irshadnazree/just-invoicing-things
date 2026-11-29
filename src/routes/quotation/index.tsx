@@ -222,11 +222,7 @@ function RouteComponent() {
         confirmLabel="Delete"
         description="This can't be undone."
         onConfirm={confirmDelete}
-        onOpenChange={(open) => {
-          if (!open) {
-            cancelDelete();
-          }
-        }}
+        onCancel={cancelDelete}
         open={pendingDeleteId !== null}
         title="Delete this quotation?"
         tone="danger"
@@ -236,11 +232,7 @@ function RouteComponent() {
         confirmLabel={`Delete ${selectedQuotations.size}`}
         description="This can't be undone."
         onConfirm={confirmBulkDelete}
-        onOpenChange={(open) => {
-          if (!open) {
-            cancelBulkDelete();
-          }
-        }}
+        onCancel={cancelBulkDelete}
         open={pendingBulkDelete}
         title={`Delete ${selectedQuotations.size} ${selectedQuotations.size === 1 ? "quotation" : "quotations"}?`}
         tone="danger"
@@ -286,6 +278,7 @@ function RouteComponent() {
 
       {sortedQuotations.length > 0 && (
         <TableView
+          caption={`Showing ${sortedQuotations.length} of ${formattedQuotations.length} quotations`}
           columns={columns}
           duplicateItem={duplicateQuotation}
           minWidthClassName="min-w-240"
@@ -298,13 +291,6 @@ function RouteComponent() {
           setSelectedItems={setSelectedQuotations}
           selectedItems={selectedQuotations}
         />
-      )}
-
-      {sortedQuotations.length > 0 && (
-        <p className="jt-muted text-sm">
-          Showing {sortedQuotations.length} of {formattedQuotations.length}{" "}
-          quotations
-        </p>
       )}
     </section>
   );

@@ -204,11 +204,7 @@ function RouteComponent() {
         confirmLabel="Delete"
         description="This can't be undone."
         onConfirm={confirmDelete}
-        onOpenChange={(open) => {
-          if (!open) {
-            cancelDelete();
-          }
-        }}
+        onCancel={cancelDelete}
         open={pendingDeleteId !== null}
         title="Delete this invoice?"
         tone="danger"
@@ -218,11 +214,7 @@ function RouteComponent() {
         confirmLabel={`Delete ${selectedInvoices.size}`}
         description="This can't be undone."
         onConfirm={confirmBulkDelete}
-        onOpenChange={(open) => {
-          if (!open) {
-            cancelBulkDelete();
-          }
-        }}
+        onCancel={cancelBulkDelete}
         open={pendingBulkDelete}
         title={`Delete ${selectedInvoices.size} ${selectedInvoices.size === 1 ? "invoice" : "invoices"}?`}
         tone="danger"
@@ -265,6 +257,7 @@ function RouteComponent() {
 
       {sortedInvoices.length > 0 && (
         <TableView
+          caption={`Showing ${sortedInvoices.length} of ${formattedInvoices.length} invoices`}
           columns={columns}
           duplicateItem={duplicateInvoice}
           getItemLabel={(item) => item.invoiceId || item.id}
@@ -276,12 +269,6 @@ function RouteComponent() {
           setSelectedItems={setSelectedInvoices}
           selectedItems={selectedInvoices}
         />
-      )}
-
-      {sortedInvoices.length > 0 && (
-        <p className="jt-muted text-sm">
-          Showing {sortedInvoices.length} of {formattedInvoices.length} invoices
-        </p>
       )}
     </section>
   );

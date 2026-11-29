@@ -222,11 +222,7 @@ function RouteComponent() {
         confirmLabel={confirmLabel}
         description={description}
         onConfirm={confirmNavigation}
-        onOpenChange={(open) => {
-          if (!open) {
-            cancelNavigation();
-          }
-        }}
+        onCancel={cancelNavigation}
         open={isDialogOpen}
         title={title}
         tone="danger"

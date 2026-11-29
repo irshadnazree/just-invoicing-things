@@ -24,8 +24,9 @@ function ProjectDetailsSectionComponent({
       <section className="flex flex-col gap-4">
         <SectionHeading>Invoice details</SectionHeading>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Field label="Invoice no.">
+          <Field label="Invoice no." required>
             <Input
+              required
               inputClassName="jt-mono"
               onValueChange={(value) => onUpdateField("invoiceId", value)}
               value={invoiceId}

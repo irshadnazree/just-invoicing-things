@@ -7,7 +7,7 @@
       "dependencies": {
         "@base-ui/react": "^1.3.0",
         "@cloudflare/vite-plugin": "^2.0.0-rc.3",
-        "@irshadnazree/just-things-ui": "^0.4.0",
+        "@irshadnazree/just-things-ui": "^0.6.0",
         "@phosphor-icons/react": "^2.1.10",
         "@tailwindcss/vite": "^4.2.2",
         "@tanstack/react-query": "^5.96.1",
@@ -16,8 +16,6 @@
         "@tanstack/react-router-ssr-query": "latest",
         "@tanstack/react-start": "latest",
         "@tanstack/router-plugin": "^1.167.5",
-        "@ui-sdk/core": "^0.1.0-beta.16",
-        "@ui-sdk/react": "^0.1.0-beta.16",
         "clsx": "^2.1.1",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
@@ -249,7 +247,7 @@
 
     "@interfere/landmines": ["@interfere/landmines@0.2.1", "", { "dependencies": { "@babel/parser": "8.0.4", "@babel/types": "8.0.4", "@oxlint/plugins": "1.81.0", "jsonc-parser": "3.3.1", "oxc-resolver": "11.24.2", "zod": "4.6.6" }, "peerDependencies": { "oxlint": ">=1.81.0" } }, "sha512-og4Z394nr2o7SUqIR4haAIMKAD6ffNwd5tnNAobZxAatana4oLXX7J+PkDJRiPqAXXswDyDduqrmdWhzhRH9Gw=="],
 
-    "@irshadnazree/just-things-ui": ["@irshadnazree/just-things-ui@0.4.0", "https://npm.pkg.github.com/download/@irshadnazree/just-things-ui/0.4.0/0dcef1c7d4485cbbd7bfdfa12b5288e44bdfa23f", { "peerDependencies": { "@base-ui/react": "^1.3.0", "@ui-sdk/core": "^0.1.0-beta.16", "@ui-sdk/react": "^0.1.0-beta.16", "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-Xmlvv6HVtKTxulkg7BTxNo2kCDSV1Va2ml1KHM6y5JQq+fAh2ubskHEctSQEe/SOob9ERHC/drGT8JQ4df5jDQ=="],
+    "@irshadnazree/just-things-ui": ["@irshadnazree/just-things-ui@0.6.0", "https://npm.pkg.github.com/download/@irshadnazree/just-things-ui/0.6.0/1122f0e2a870a79c046c878a998adc5e86d91eec", { "peerDependencies": { "@base-ui/react": "^1.3.0", "@ui-sdk/core": "^0.1.0-beta.16", "@ui-sdk/react": "^0.1.0-beta.16", "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-pBVXL9hHWJfvwHi4f1u2LHL3RspGL6dMKkJL42aGiBilSL1bT3PlkxI7bqhwceU0HM3yHUqR+XXD4Yt7nRYAuA=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "1.5.5", "@jridgewell/trace-mapping": "0.3.31" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

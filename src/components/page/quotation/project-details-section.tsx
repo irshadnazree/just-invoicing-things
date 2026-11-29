@@ -31,14 +31,16 @@ function ProjectDetailsSectionComponent({
       <section className="flex flex-col gap-4">
         <SectionHeading>Project details</SectionHeading>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Field className="xl:col-span-2" label="Project title">
+          <Field className="xl:col-span-2" label="Project title" required>
             <Input
+              required
               onValueChange={(value) => onUpdateField("projectTitle", value)}
               value={projectTitle}
             />
           </Field>
-          <Field label="Quotation no.">
+          <Field label="Quotation no." required>
             <Input
+              required
               inputClassName="jt-mono"
               onValueChange={(value) => onUpdateField("quotationId", value)}
               value={quotationId}

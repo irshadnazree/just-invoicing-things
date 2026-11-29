@@ -4,6 +4,7 @@ import {
   Surface,
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -20,12 +21,14 @@ export type TableColumn<TItem> = {
   /** Fixed width class; leave it out to share the remaining width */
   width?: string;
   cellClassName?: string;
-  /** Tabular figures, right-aligned: money and counts */
+  /** Tabular figures, end-aligned: money and counts */
   numeric?: boolean;
   renderCell: (item: TItem) => ReactNode;
 };
 
 type TableViewProps<TItem extends { id: string }, TStoredItem> = {
+  /** Shown above the rows and used as the table's accessible name */
+  caption: ReactNode;
   items: Array<TItem>;
   columns: Array<TableColumn<TItem>>;
   setItems: (items: Array<TStoredItem>) => void;
@@ -41,6 +44,7 @@ type TableViewProps<TItem extends { id: string }, TStoredItem> = {
 };
 
 export default function TableView<TItem extends { id: string }, TStoredItem>({
+  caption,
   items,
   columns,
   setItems,
@@ -99,6 +103,7 @@ export default function TableView<TItem extends { id: string }, TStoredItem>({
   return (
     <Surface className="overflow-x-auto" padding="none">
       <Table className={cn("table-fixed", minWidthClassName)}>
+        <TableCaption>{caption}</TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead className="w-12">
@@ -112,7 +117,7 @@ export default function TableView<TItem extends { id: string }, TStoredItem>({
 
             {columns.map((column) => (
               <TableHead
-                align={column.numeric ? "right" : "left"}
+                align={column.numeric ? "end" : "start"}
                 // oxlint-disable-next-line shadcn/require-static-classes -- widths are static strings in each route's column config
                 className={column.width}
                 key={column.key}
@@ -156,7 +161,7 @@ export default function TableView<TItem extends { id: string }, TStoredItem>({
                   </TableCell>
                 ))}
 
-                <TableCell align="right">
+                <TableCell align="end">
                   <div className="flex justify-end gap-1">
                     <Button
                       aria-label={`Edit ${itemLabel}`}
