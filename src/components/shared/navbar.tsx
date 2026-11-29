@@ -22,13 +22,13 @@ export default function Navbar() {
 
   return (
     <AppHeader
-      actions={
-        <>
-          <AppHeaderBadge>Saved in this browser only</AppHeaderBadge>
-          <ThemeToggle />
-        </>
-      }
+      actions={<ThemeToggle />}
       app="invoicing"
+      badge={
+        <AppHeaderBadge title="Quotations and invoices are stored only in this browser; clearing browser data deletes them">
+          Saved locally · browser only
+        </AppHeaderBadge>
+      }
       className="app-header w-full print:hidden"
       homeRender={<Link to="/" />}
       nav={links.map(({ to, label }) => (
