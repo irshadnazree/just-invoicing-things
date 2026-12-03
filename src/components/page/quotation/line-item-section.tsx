@@ -128,18 +128,21 @@ export default function LineItemSection() {
                 </Field>
                 <Field label="Currency">
                   <Select
-                    onChange={(event) =>
-                      updateItem(itemIndex, "currency", event.target.value)
-                    }
+                    items={[
+                      { value: "RM", label: "MYR" },
+                      { value: "USD", label: "USD" },
+                    ]}
+                    onValueChange={(value) => {
+                      if (value !== null) {
+                        updateItem(itemIndex, "currency", value);
+                      }
+                    }}
                     value={itemCurrency}
-                  >
-                    <option value="RM">MYR</option>
-                    <option value="USD">USD</option>
-                  </Select>
+                  />
                 </Field>
                 <Field label="Amount">
                   <Input
-                    inputClassName="jt-mono jt-num"
+                    inputClassName="jt-num"
                     readOnly
                     value={formatCurrency(
                       item.quantity * item.rate || 0,

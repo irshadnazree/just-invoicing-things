@@ -122,7 +122,7 @@ export function DocumentListItem({
 
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1 text-left">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="jt-mono whitespace-nowrap font-medium text-sm">
+          <span className="jt-num whitespace-nowrap font-medium text-sm">
             {documentId}
           </span>
           <Tag>{typeLabel}</Tag>
@@ -135,7 +135,7 @@ export function DocumentListItem({
         </span>
       </span>
 
-      <span className="jt-mono jt-num hidden shrink-0 text-sm sm:block">
+      <span className="jt-num hidden shrink-0 text-sm sm:block">
         {formatCurrency(total, currency)}
       </span>
 

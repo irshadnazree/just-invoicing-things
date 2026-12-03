@@ -42,12 +42,17 @@ export default function PaymentSection({ onUpdateField }: PaymentSectionProps) {
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Field className="col-span-2" label="Currency">
           <Select
-            onChange={(event) => onUpdateField("currency", event.target.value)}
+            items={[
+              { value: "RM", label: "MYR" },
+              { value: "USD", label: "USD" },
+            ]}
+            onValueChange={(value) => {
+              if (value !== null) {
+                onUpdateField("currency", value);
+              }
+            }}
             value={currency}
-          >
-            <option value="RM">MYR</option>
-            <option value="USD">USD</option>
-          </Select>
+          />
         </Field>
         <Field
           className={cn(hasSecondPayment ? "col-span-1" : "col-span-2")}
@@ -80,7 +85,7 @@ export default function PaymentSection({ onUpdateField }: PaymentSectionProps) {
         className="self-start"
         label="Add a second payment"
         onCheckedChange={(checked) =>
-          onUpdateField("hasSecondPayment", checked)
+          onUpdateField("hasSecondPayment", checked === true)
         }
       />
 
@@ -100,7 +105,7 @@ export default function PaymentSection({ onUpdateField }: PaymentSectionProps) {
               >
                 <div>
                   <div className="jt-muted mb-1 text-sm">Total</div>
-                  <div className="jt-mono jt-num font-semibold text-lg">
+                  <div className="jt-num font-semibold text-lg">
                     {currencyKey}{" "}
                     {formatDecimal(totalsByCurrency[currencyKey], 2)}
                   </div>
@@ -110,7 +115,7 @@ export default function PaymentSection({ onUpdateField }: PaymentSectionProps) {
                     <div className="jt-muted mb-1 text-sm">
                       Deposit ({depositPercent}%)
                     </div>
-                    <div className="jt-mono jt-num font-semibold text-accent-text text-lg">
+                    <div className="jt-num font-semibold text-accent-text text-lg">
                       {currencyKey}{" "}
                       {formatDecimal(depositsByCurrency[currencyKey] ?? 0, 2)}
                     </div>
@@ -121,7 +126,7 @@ export default function PaymentSection({ onUpdateField }: PaymentSectionProps) {
                     <div className="jt-muted mb-1 text-sm">
                       Second payment ({secondPaymentPercent}%)
                     </div>
-                    <div className="jt-mono jt-num font-semibold text-accent-text text-lg">
+                    <div className="jt-num font-semibold text-accent-text text-lg">
                       {currencyKey}{" "}
                       {formatDecimal(
                         secondPaymentsByCurrency[currencyKey] ?? 0,
@@ -145,7 +150,7 @@ export default function PaymentSection({ onUpdateField }: PaymentSectionProps) {
                       return ` (${100 - depositPercent}%)`;
                     })()}
                   </div>
-                  <div className="jt-mono jt-num font-semibold text-accent-text text-lg">
+                  <div className="jt-num font-semibold text-accent-text text-lg">
                     {currencyKey}{" "}
                     {formatDecimal(
                       finalPaymentsByCurrency[currencyKey] ?? 0,
