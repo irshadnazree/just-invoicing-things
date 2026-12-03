@@ -17,22 +17,6 @@
   }
 }
 
-/*
- * Shared just ___ things accent. White on #00AB98 is 2.9:1, so the ink is dark (5.9:1).
- * The package's default accent text (92% accent) is 3.4:1 on paper, and a focus ring in the
- * raw accent is 2.4:1 on the base, so both use a deeper mix in light mode.
- * light-dark() follows color-scheme, so it works for System as well as a forced theme.
- */
-:root {
-  --jt-accent: #00ab98;
-  --jt-accent-ink: #04201d;
-  --jt-accent-text: light-dark(
-    color-mix(in oklab, var(--jt-accent) 75%, black),
-    color-mix(in oklab, var(--jt-accent) 80%, white)
-  );
-  --jt-focus-color: var(--jt-accent-text);
-}
-
 /* Phones: the header's three tabs don't fit beside the wordmark, so they take a second row. */
 @media (max-width: 720px) {
   .app-header {

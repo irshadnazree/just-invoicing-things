@@ -58,7 +58,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html data-jt-palette="stone" lang="en" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
