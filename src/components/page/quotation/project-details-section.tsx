@@ -41,7 +41,7 @@ function ProjectDetailsSectionComponent({
           <Field label="Quotation no." required>
             <Input
               required
-              inputClassName="jt-mono"
+              inputClassName="jt-num"
               onValueChange={(value) => onUpdateField("quotationId", value)}
               value={quotationId}
             />
@@ -56,18 +56,21 @@ function ProjectDetailsSectionComponent({
           </Field>
           <Field label="Payment type">
             <Select
-              onChange={(event) =>
-                onUpdateField("paymentType", event.target.value)
-              }
+              items={[
+                { value: "One-time payment", label: "One-time payment" },
+                { value: "Recurring payment", label: "Recurring payment" },
+              ]}
+              onValueChange={(value) => {
+                if (value !== null) {
+                  onUpdateField("paymentType", value);
+                }
+              }}
               value={paymentType}
-            >
-              <option value="One-time payment">One-time payment</option>
-              <option value="Recurring payment">Recurring payment</option>
-            </Select>
+            />
           </Field>
           <Field label="Bank account number">
             <Input
-              inputClassName="jt-mono"
+              inputClassName="jt-num"
               onValueChange={(value) => onUpdateField("bankAccount", value)}
               value={bankAccount}
             />

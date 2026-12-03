@@ -39,12 +39,17 @@ export default function SummarySection({ onUpdateField }: SummarySectionProps) {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Field label="Currency">
           <Select
-            onChange={(event) => onUpdateField("currency", event.target.value)}
+            items={[
+              { value: "RM", label: "MYR" },
+              { value: "USD", label: "USD" },
+            ]}
+            onValueChange={(value) => {
+              if (value !== null) {
+                onUpdateField("currency", value);
+              }
+            }}
             value={currency}
-          >
-            <option value="RM">MYR</option>
-            <option value="USD">USD</option>
-          </Select>
+          />
         </Field>
         <Field label="Reductions">
           <NumberField
@@ -59,21 +64,17 @@ export default function SummarySection({ onUpdateField }: SummarySectionProps) {
         <Surface className="flex flex-col gap-2 xl:col-span-2">
           <div className="flex justify-between gap-4">
             <span className="jt-muted">Subtotal</span>
-            <span className="jt-mono jt-num">
-              {formatCurrency(subtotal, currency)}
-            </span>
+            <span className="jt-num">{formatCurrency(subtotal, currency)}</span>
           </div>
           <div className="flex justify-between gap-4">
             <span className="jt-muted">Reductions</span>
-            <span className="jt-mono jt-num text-accent-text">
+            <span className="jt-num text-accent-text">
               ({formatCurrency(reductionAmount, currency)})
             </span>
           </div>
           <div className="flex justify-between gap-4 border-line border-t pt-2 font-semibold text-lg">
             <span>Total ({currency})</span>
-            <span className="jt-mono jt-num">
-              {formatCurrency(total, currency)}
-            </span>
+            <span className="jt-num">{formatCurrency(total, currency)}</span>
           </div>
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
             <span className="jt-muted">Total in words</span>

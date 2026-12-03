@@ -27,7 +27,7 @@ function ProjectDetailsSectionComponent({
           <Field label="Invoice no." required>
             <Input
               required
-              inputClassName="jt-mono"
+              inputClassName="jt-num"
               onValueChange={(value) => onUpdateField("invoiceId", value)}
               value={invoiceId}
             />
@@ -42,7 +42,7 @@ function ProjectDetailsSectionComponent({
           </Field>
           <Field className="xl:col-span-2" label="Bank account number">
             <Input
-              inputClassName="jt-mono"
+              inputClassName="jt-num"
               onValueChange={(value) => onUpdateField("bankAccount", value)}
               value={bankAccount}
             />

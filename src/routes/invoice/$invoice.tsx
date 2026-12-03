@@ -25,7 +25,7 @@ export const Route = createFileRoute("/invoice/$invoice")({
 function RouteComponent() {
   const { invoiceId } = Route.useLoaderData();
   const router = useRouter();
-  const { add } = useToast();
+  const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasPendingSave = useRef(false);
   const [savedFormData, setSavedFormData] = useState<InvoiceFormData | null>(
@@ -106,17 +106,15 @@ function RouteComponent() {
       setSavedFormData(formData);
 
       if (!success) {
-        add({
-          title: "Failed to save invoice",
+        toast.error("Failed to save invoice", {
           description:
             "The browser refused the write. Its storage may be full.",
-          type: "error",
         });
       }
     }, 1000);
 
     return () => clearTimeout(timeoutId);
-  }, [formData, saveInvoice, add]);
+  }, [formData, saveInvoice, toast]);
 
   // WARNING: Leaving within the debounce window would otherwise drop the last edits
   useEffect(

@@ -108,7 +108,7 @@ function RouteComponent() {
       cellClassName: "whitespace-nowrap",
       renderCell: (quotation) => (
         <Button
-          className="jt-mono max-w-full justify-start"
+          className="jt-num max-w-full justify-start"
           onClick={() => handleOpenQuotation(quotation.id)}
           title={quotation.quotationId || "No ID"}
           variant="link"
@@ -148,7 +148,7 @@ function RouteComponent() {
       key: "total",
       label: "Total",
       width: "w-40",
-      cellClassName: "jt-mono whitespace-nowrap",
+      cellClassName: "jt-num whitespace-nowrap",
       numeric: true,
       renderCell: (quotation) =>
         formatCurrency(quotation.total, quotation.currency),
