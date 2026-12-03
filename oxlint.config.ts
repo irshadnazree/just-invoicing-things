@@ -76,7 +76,7 @@ export default defineConfig({
           { pattern: "^Surface$", allow: ["layout", "spacing", "jt-muted"] },
           {
             pattern: "^(Input|Button)$",
-            allow: ["layout", "jt-mono", "jt-num"],
+            allow: ["layout", "jt-num"],
           },
           { pattern: "^AppHeader$", allow: ["layout", "app-header"] },
         ],
