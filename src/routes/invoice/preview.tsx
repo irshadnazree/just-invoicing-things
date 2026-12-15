@@ -3,6 +3,7 @@ import { ArrowUUpLeftIcon, PrinterIcon } from "@phosphor-icons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/shared/page-header";
+import { printWithTitle } from "@/lib/print";
 import { formatDecimal, generatePrintFilename } from "@/lib/utils";
 import { useInvoiceStore } from "@/stores/invoice-store";
 import { numberToWords } from "@/utils/format";
@@ -31,17 +32,13 @@ function RouteComponent() {
   }
 
   function printInvoice() {
-    const originalTitle = document.title;
-    const printTitle = generatePrintFilename(
-      formData.invoiceFrom.company || "",
-      formData.invoiceTo.company || "",
-      formData.invoiceId || ""
+    printWithTitle(
+      generatePrintFilename(
+        formData.invoiceFrom.company || "",
+        formData.invoiceTo.company || "",
+        formData.invoiceId || ""
+      )
     );
-    document.title = printTitle;
-    window.print();
-    setTimeout(() => {
-      document.title = originalTitle;
-    }, 100);
   }
 
   return (
@@ -92,7 +89,7 @@ function RouteComponent() {
               </div>
             </div>
 
-            <div className="border-black border-b">
+            <div className="border-black border-b pb-10">
               <table className="w-full border-collapse">
                 <tbody>
                   <tr className="border-black border-b">
@@ -122,11 +119,6 @@ function RouteComponent() {
                       <div className="mb-1 font-medium">
                         {formData.invoiceTo.company}
                       </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="p-2" colSpan={3}>
-                      &nbsp;
                     </td>
                   </tr>
                 </tbody>
@@ -189,12 +181,8 @@ function RouteComponent() {
               </tbody>
               <tfoot>
                 <tr className="border-black border-b">
-                  <td className="p-2 max-sm:hidden" colSpan={5}>
-                    &nbsp;
-                  </td>
-                  <td className="p-2 sm:hidden" colSpan={3}>
-                    &nbsp;
-                  </td>
+                  <td className="py-5 max-sm:hidden" colSpan={5} />
+                  <td className="py-5 sm:hidden" colSpan={3} />
                 </tr>
 
                 <tr className="border-black border-b">
@@ -225,8 +213,7 @@ function RouteComponent() {
             <div className="p-4">
               <span className="font-bold">Total (in words) : </span>
               <span className="capitalize">
-                {numberToWords(total)}{" "}
-                {formData.currency === "RM" ? "Ringgit Only" : "Dollars Only"}
+                {numberToWords(total, formData.currency)}
               </span>
             </div>
           </div>

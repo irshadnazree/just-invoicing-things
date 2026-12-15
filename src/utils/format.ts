@@ -61,11 +61,33 @@ function convert(n: number): string {
   return "Number too large";
 }
 
-export function numberToWords(amount: number): string {
-  const num = Math.floor(amount);
-  if (num === 0) {
-    return "Zero";
+const CURRENCY_UNITS = new Map([
+  ["RM", { major: "Ringgit", minor: "Sen" }],
+  ["MYR", { major: "Ringgit", minor: "Sen" }],
+  ["USD", { major: "Dollars", minor: "Cents" }],
+]);
+
+/**
+ * Spells a whole amount in English words. With a currency it spells the cents as well and
+ * reads like a cheque, e.g. "Ten Ringgit And Fifty Sen Only"; without one it drops the cents.
+ */
+export function numberToWords(amount: number, currency?: string): string {
+  const sign = amount < 0 ? "Minus " : "";
+  const totalCents = Math.round(Math.abs(amount) * 100);
+  const whole = currency
+    ? Math.floor(totalCents / 100)
+    : Math.floor(Math.abs(amount));
+  const words = `${sign}${whole === 0 ? "Zero" : convert(whole)}`;
+
+  if (!currency) {
+    return words;
   }
 
-  return convert(num);
+  const units = CURRENCY_UNITS.get(currency) ?? {
+    major: currency,
+    minor: "Cents",
+  };
+  const cents = totalCents % 100;
+  const centsWords = cents === 0 ? "" : ` And ${convert(cents)} ${units.minor}`;
+  return `${words} ${units.major}${centsWords} Only`;
 }

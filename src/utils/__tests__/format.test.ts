@@ -27,4 +27,27 @@ describe("numberToWords", () => {
   it("gives up past 999,999,999", () => {
     expect(numberToWords(1_000_000_000)).toBe("Number too large");
   });
+
+  it("spells a negative amount", () => {
+    expect(numberToWords(-45)).toBe("Minus Forty Five");
+  });
+});
+
+describe("numberToWords with a currency", () => {
+  it.each([
+    [
+      2949.99,
+      "RM",
+      "Two Thousand Nine Hundred Forty Nine Ringgit And Ninety Nine Sen Only",
+    ],
+    [1500, "RM", "One Thousand Five Hundred Ringgit Only"],
+    [1500, "MYR", "One Thousand Five Hundred Ringgit Only"],
+    [0.5, "USD", "Zero Dollars And Fifty Cents Only"],
+    [100.1, "USD", "One Hundred Dollars And Ten Cents Only"],
+    [0, "USD", "Zero Dollars Only"],
+    [19.999, "RM", "Twenty Ringgit Only"],
+    [7, "SGD", "Seven SGD Only"],
+  ])("spells %p %s", (amount, currency, words) => {
+    expect(numberToWords(amount, currency)).toBe(words);
+  });
 });

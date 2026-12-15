@@ -3,6 +3,7 @@ import { ArrowUUpLeftIcon, PrinterIcon } from "@phosphor-icons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/shared/page-header";
+import { printWithTitle } from "@/lib/print";
 import { formatDecimal, generatePrintFilename } from "@/lib/utils";
 import { useQuotationData } from "@/stores/quotation-store";
 import {
@@ -76,17 +77,13 @@ function RouteComponent() {
   }
 
   function printQuotation() {
-    const originalTitle = document.title;
-    const printTitle = generatePrintFilename(
-      formData.quotationFrom.company || "",
-      formData.quotationFor.company || "",
-      formData.quotationId || ""
+    printWithTitle(
+      generatePrintFilename(
+        formData.quotationFrom.company || "",
+        formData.quotationFor.company || "",
+        formData.quotationId || ""
+      )
     );
-    document.title = printTitle;
-    window.print();
-    setTimeout(() => {
-      document.title = originalTitle;
-    }, 100);
   }
 
   function calculateFinalPaymentPercent() {

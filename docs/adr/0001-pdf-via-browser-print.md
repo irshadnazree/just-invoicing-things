@@ -28,9 +28,14 @@ If revisited, the preferred shape is pdfcn's Forme base, isolated in `src/compon
 
 ## Known improvements to the current setup
 
-1. `@media print` in `src/styles.css` globally overrides Tailwind utilities (`.p-3`, `.p-6`, `.w-10`, `.w-32`, `.border-*`, `.text-sm`) with `!important`. Scope print rules to a document wrapper class or use `print:` variants.
-2. The preview routes restore `document.title` with a 100 ms `setTimeout`. Use the `afterprint` event.
-3. The amount-in-words suffix is hardcoded to "Ringgit Only" or "Dollars Only". Move it into `numberToWords` (`src/utils/format`) with a currency lookup and test it.
-4. Replace the `&nbsp;` spacer rows with padding or margins.
-5. Extract the shared document parts (header block, items table, totals) used by `src/routes/invoice/preview.tsx` and `src/routes/quotation/preview.tsx` into `src/components/document/`.
-6. Verify that 2–3 page documents paginate cleanly, and consider a page footer such as "Invoice #123 · page 1/2".
+Done (2026-12-15):
+
+1. The `@media print` rules in `src/styles.css` are unlayered, so they beat Tailwind utilities without `!important`, and everything that resizes the document is scoped to `.document-preview-shell`.
+2. `printWithTitle` (`src/lib/print.ts`) sets the PDF file name through `document.title` and restores it on `afterprint` instead of after a 100 ms `setTimeout`.
+3. `numberToWords(amount, currency)` (`src/utils/format.ts`) adds the currency words from a lookup and spells the cents, e.g. "… Ringgit And Forty Nine Sen Only".
+4. The `&nbsp;` spacer rows are gone; the invoice uses padding instead.
+5. Long documents paginate cleanly: rows don't split, the table header repeats on each page, the totals print once at the end (the `tfoot` no longer repeats on every page), the site footer is hidden, and every page carries a "Page n of m" footer. Checked with a 22-item invoice and quotation printed through Chrome (4 pages each).
+
+Open:
+
+6. Extract the shared document parts (header block, items table, totals) used by `src/routes/invoice/preview.tsx` and `src/routes/quotation/preview.tsx` into a shared module.

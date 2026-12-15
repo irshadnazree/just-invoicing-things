@@ -78,10 +78,7 @@ export default function SummarySection({ onUpdateField }: SummarySectionProps) {
           </div>
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
             <span className="jt-muted">Total in words</span>
-            <span className="capitalize">
-              {numberToWords(total)}{" "}
-              {currency === "RM" ? "Ringgit Only" : "Dollars Only"}
-            </span>
+            <span className="capitalize">{numberToWords(total, currency)}</span>
           </div>
         </Surface>
       </div>

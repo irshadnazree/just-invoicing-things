@@ -56,20 +56,22 @@
   --radius-float: var(--jt-radius-float);
 }
 
+/*
+ * Print: the preview routes print the document inside .document-preview-shell. These rules
+ * are unlayered, so they beat Tailwind utilities without !important; anything that resizes
+ * the document is scoped to the shell so the rest of the app is untouched.
+ */
 @media print {
   html,
   :root,
   [data-theme="dark"] {
-    color-scheme: light !important;
-    background: white !important;
+    color-scheme: light;
+    background: white;
   }
 
   @page {
     size: A4;
-    margin-top: 1cm;
-    margin-bottom: 1cm;
-    margin-left: 1cm;
-    margin-right: 1cm;
+    margin: 1cm;
     @top-left {
       content: "";
     }
@@ -86,137 +88,71 @@
       content: "";
     }
     @bottom-right {
-      content: "";
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: system-ui, sans-serif;
+      font-size: 8pt;
+      color: black;
     }
   }
 
   * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-    color-adjust: exact !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   body {
-    color: black !important;
+    min-height: auto;
+    margin: 0;
+    padding: 0;
+    color: black;
     font-size: 0.75em;
-    margin: 0;
-    padding: 0;
-    background: white !important;
+    background: white;
   }
 
-  main {
-    margin: 0;
-    padding: 0;
-    background: white !important;
-  }
-
+  main,
   .document-preview-page,
   .document-preview-shell {
-    background: white !important;
+    margin: 0;
+    padding: 0;
+    background: white;
   }
 
-  title,
-  head {
-    display: none !important;
-  }
+  .document-preview-shell {
+    overflow: visible;
 
-  .min-h-screen {
-    min-height: auto !important;
-    background: white !important;
-    padding: 0 !important;
-  }
+    .p-3 {
+      padding: 0.5rem;
+    }
 
-  .max-w-8xl {
-    max-width: 95% !important;
-    margin: 0 auto !important;
-  }
+    .w-10 {
+      width: 2rem;
+    }
 
-  .print\:hidden {
-    display: none !important;
-  }
+    .w-32 {
+      width: 5rem;
+    }
 
-  .bg-white {
-    background: white !important;
-  }
+    li,
+    .text-sm {
+      font-size: 0.875em;
+    }
 
-  .p-6 {
-    padding: 0.75rem !important;
-  }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
 
-  .p-3 {
-    padding: 0.5rem !important;
-  }
+    tr {
+      break-inside: avoid;
+    }
 
-  .w-10 {
-    width: 2rem !important;
-  }
+    thead {
+      display: table-header-group;
+    }
 
-  .w-32 {
-    width: 5rem !important;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    page-break-inside: auto;
-  }
-
-  tr {
-    page-break-inside: avoid;
-    page-break-after: auto;
-  }
-
-  thead {
-    display: table-header-group;
-  }
-
-  tfoot {
-    display: table-footer-group;
-  }
-
-  .border-black {
-    border-color: #000 !important;
-  }
-
-  .border-b-2 {
-    border-bottom-width: 2px !important;
-    border-bottom-style: solid !important;
-  }
-
-  .border-t-2 {
-    border-top-width: 2px !important;
-    border-top-style: solid !important;
-  }
-
-  .border-r {
-    border-right-width: 1px !important;
-    border-right-style: solid !important;
-  }
-
-  .border-b {
-    border-bottom-width: 1px !important;
-    border-bottom-style: solid !important;
-  }
-
-  .border-l {
-    border-left-width: 1px !important;
-    border-left-style: solid !important;
-  }
-
-  .border-t {
-    border-top-width: 1px !important;
-    border-top-style: solid !important;
-  }
-
-  .border-x {
-    border-left-width: 1px !important;
-    border-left-style: solid !important;
-    border-right-width: 1px !important;
-    border-right-style: solid !important;
-  }
-
-  li,
-  .text-sm {
-    font-size: 0.875em !important;
+    /* A tfoot repeats on every printed page by default; the totals belong only at the end. */
+    tfoot {
+      display: table-row-group;
+    }
   }
 }
