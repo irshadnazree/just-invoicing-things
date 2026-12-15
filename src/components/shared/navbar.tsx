@@ -2,6 +2,7 @@ import {
   AppHeader,
   AppHeaderBadge,
   ThemeToggle,
+  Tooltip,
 } from "@irshadnazree/just-things-ui";
 import { Link, useLocation } from "@tanstack/react-router";
 
@@ -25,9 +26,14 @@ export default function Navbar() {
       actions={<ThemeToggle />}
       app="invoicing"
       badge={
-        <AppHeaderBadge title="Quotations and invoices are stored only in this browser; clearing browser data deletes them">
-          Saved locally · browser only
-        </AppHeaderBadge>
+        <Tooltip
+          content="Quotations and invoices are stored only in this browser; clearing browser data deletes them"
+          side="bottom"
+        >
+          <AppHeaderBadge tabIndex={0}>
+            Saved locally · browser only
+          </AppHeaderBadge>
+        </Tooltip>
       }
       className="app-header w-full print:hidden"
       homeRender={<Link to="/" />}

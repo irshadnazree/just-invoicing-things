@@ -1,4 +1,4 @@
-import { Skeleton, Surface } from "@irshadnazree/just-things-ui";
+import { Loader, Surface } from "@irshadnazree/just-things-ui";
 import type { ReactNode } from "react";
 
 export type StatsCardProps = {
@@ -19,8 +19,8 @@ export function StatsCard({
   if (isLoading) {
     return (
       <Surface className="flex items-center gap-3" padding="lg">
-        <Skeleton className="size-6" />
-        <Skeleton className="h-6 w-28" />
+        <Loader size={24} />
+        <Loader size={{ width: 112, height: 24 }} />
       </Surface>
     );
   }

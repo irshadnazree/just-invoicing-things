@@ -6,7 +6,7 @@
       "name": "just-invoicing-things",
       "dependencies": {
         "@cloudflare/vite-plugin": "^2.0.0-rc.3",
-        "@irshadnazree/just-things-ui": "^1.0.0",
+        "@irshadnazree/just-things-ui": "^1.9.1",
         "@phosphor-icons/react": "^2.1.10",
         "@tailwindcss/vite": "^4.2.2",
         "@tanstack/react-query": "^5.96.1",
@@ -236,7 +236,7 @@
 
     "@interfere/landmines": ["@interfere/landmines@0.2.1", "", { "dependencies": { "@babel/parser": "8.0.4", "@babel/types": "8.0.4", "@oxlint/plugins": "1.81.0", "jsonc-parser": "3.3.1", "oxc-resolver": "11.24.2", "zod": "4.6.6" }, "peerDependencies": { "oxlint": ">=1.81.0" } }, "sha512-og4Z394nr2o7SUqIR4haAIMKAD6ffNwd5tnNAobZxAatana4oLXX7J+PkDJRiPqAXXswDyDduqrmdWhzhRH9Gw=="],
 
-    "@irshadnazree/just-things-ui": ["@irshadnazree/just-things-ui@1.0.0", "https://npm.pkg.github.com/download/@irshadnazree/just-things-ui/1.0.0/fee4b172e33c63540a6d2d87fee904381dbdba4a", { "peerDependencies": { "@ui-sdk/core": "^0.1.0-beta.16", "@ui-sdk/react": "^0.1.0-beta.16", "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-t3y0cfXl3+qEFh0g6S8tj2D9UnOPQMPklii/O8Be7cXfh3i2C65cnIpXzRaeJGmixE3VmdbYlt9dGDl8q7jBgA=="],
+    "@irshadnazree/just-things-ui": ["@irshadnazree/just-things-ui@1.9.1", "https://npm.pkg.github.com/download/@irshadnazree/just-things-ui/1.9.1/5522c55088a8f6377f18e4071029ddb50d313b95", { "peerDependencies": { "@ui-sdk/core": "^0.1.0-beta.16", "@ui-sdk/react": "^0.1.0-beta.16", "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-wWC0Ygv2dTLilBVBKu0mKDO/seWvrz1kgt+TQu4xA8298zqHT3kLNfHfXOY31gla/r7M6uysXIfi845FFxx+Kw=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "1.5.5", "@jridgewell/trace-mapping": "0.3.31" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

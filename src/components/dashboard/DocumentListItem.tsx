@@ -1,4 +1,4 @@
-import { Skeleton, Surface, Tag } from "@irshadnazree/just-things-ui";
+import { Loader, Surface, Tag } from "@irshadnazree/just-things-ui";
 import { FileTextIcon, ReceiptIcon } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -59,13 +59,13 @@ function formatRelativeTime(dateString: string): string {
 export function DocumentListItemSkeleton() {
   return (
     <Surface className="flex items-center gap-4">
-      <Skeleton className="size-9" />
+      <Loader size={36} />
       <div className="flex flex-1 flex-col gap-2">
-        <Skeleton className="h-3.5 w-24" />
-        <Skeleton className="h-3 w-40" />
+        <Loader size={{ width: 96, height: 14 }} />
+        <Loader size={{ width: 160, height: 12 }} />
       </div>
-      <Skeleton className="h-3.5 w-20" />
-      <Skeleton className="h-3 w-16" />
+      <Loader size={{ width: 80, height: 14 }} />
+      <Loader size={{ width: 64, height: 12 }} />
     </Surface>
   );
 }
