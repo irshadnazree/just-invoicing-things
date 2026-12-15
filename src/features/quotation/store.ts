@@ -35,7 +35,7 @@ export const initialFormData: QuotationFormData = {
   projectTitle: "",
   paymentType: "",
   items: [],
-  currency: "",
+  currency: "RM",
   depositPercent: 0,
   hasSecondPayment: false,
   secondPaymentPercent: 0,

@@ -1,9 +1,4 @@
-import {
-  Field,
-  NumberField,
-  Select,
-  Surface,
-} from "@irshadnazree/just-things-ui";
+import { Field, NumberField, Surface } from "@irshadnazree/just-things-ui";
 
 import { numberToWords } from "@/features/invoice/format";
 import {
@@ -37,20 +32,6 @@ export default function SummarySection({ onUpdateField }: SummarySectionProps) {
     <section className="flex flex-col gap-4">
       <SectionHeading>Summary</SectionHeading>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Field label="Currency">
-          <Select
-            items={[
-              { value: "RM", label: "MYR" },
-              { value: "USD", label: "USD" },
-            ]}
-            onValueChange={(value) => {
-              if (value !== null) {
-                onUpdateField("currency", value);
-              }
-            }}
-            value={currency}
-          />
-        </Field>
         <Field label="Reductions">
           <NumberField
             format={MONEY_FORMAT}

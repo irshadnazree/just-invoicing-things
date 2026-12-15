@@ -41,20 +41,21 @@ READ
 WRITE (returns the saved document's summary and totals)
   justInvoicingThings.createInvoice({
     invoiceTo: "Client Sdn Bhd", invoiceFrom: "My Studio", invoiceDate: "2026-12-15",
-    invoiceId?: "INV-2026-007", currency: "RM" | "MYR" | "USD", bankAccount?: "...", reductionAmount?: 0,
+    invoiceId?: "INV-2026-007", bankAccount?: "...", reductionAmount?: 0,
     items: [{ name: "Design", details: ["Landing page"], code?: "D1", quantity: 1, rate: 2500 }]
   }, { open: "none" | "edit" | "preview" })
   justInvoicingThings.createQuotation({
     projectTitle: "Website revamp", quotationFor: "Client", quotationFrom: "My Studio",
-    paymentType: "One-time payment" | "Recurring payment" (no deposit), currency: "RM" | "MYR" | "USD",
+    paymentType: "One-time payment" | "Recurring payment" (no deposit),
     depositPercent: 50, hasSecondPayment: false, secondPaymentPercent: 0,
-    items: [{ name: "Build", details: [], quantity: 1, rate: 8000, currency?: "USD" }],
+    items: [{ name: "Build", details: [], quantity: 1, rate: 8000 }],
     terms: ["Valid for 30 days"]
   }, { open })
   justInvoicingThings.update(kind, idOrNumber, patch, { open })   items/terms in a patch replace the whole list
   justInvoicingThings.open(kind, idOrNumber, "edit" | "preview")
 
 Missing numbers continue from the highest INV-YYYY-NNN / QUO-YYYY-NNN used this year; dates default to today.
+Every amount is in Malaysian ringgit (RM); currency is optional and only "RM" or "MYR" is accepted.
 Companies may be a string or { company }. An exported JSON file from the editor is valid input.
 Each list holds ${STORAGE_LIMIT} documents; creating one more drops the oldest-created. Updates keep their place.
 To make a PDF, open the preview and print it (window.print(), or CDP Page.printToPDF headlessly).
@@ -207,7 +208,8 @@ const DATE_SCHEMA = {
 const CURRENCY_SCHEMA = {
   type: "string",
   enum: [...CURRENCIES, "MYR"],
-  description: 'Defaults to "RM" (MYR is an alias)',
+  description:
+    "Optional; RM (Malaysian ringgit) is the only currency, and MYR is an alias",
 };
 
 const OPEN_SCHEMA = {
@@ -303,10 +305,7 @@ const QUOTATION_PROPERTIES = {
         details: DETAILS_SCHEMA,
         quantity: { type: "number", minimum: 0, description: "Default 1" },
         rate: { type: "number", description: "Unit price" },
-        currency: {
-          ...CURRENCY_SCHEMA,
-          description: "Defaults to the quotation currency",
-        },
+        currency: CURRENCY_SCHEMA,
       },
       required: ["name", "rate"],
       additionalProperties: false,

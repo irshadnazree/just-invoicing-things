@@ -66,7 +66,6 @@ function convert(n: number): string {
 const CURRENCY_UNITS = new Map([
   ["RM", { major: "Ringgit", minor: "Sen" }],
   ["MYR", { major: "Ringgit", minor: "Sen" }],
-  ["USD", { major: "Dollars", minor: "Cents" }],
 ]);
 
 /**

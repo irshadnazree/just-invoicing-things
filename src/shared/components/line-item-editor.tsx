@@ -5,7 +5,6 @@ import {
   Input,
   NumberField,
   PlusIcon,
-  Select,
   Surface,
   TrashIcon,
 } from "@irshadnazree/just-things-ui";
@@ -29,7 +28,7 @@ export type EditableLineItem = {
 
 /** Matches the stores' generic `updateItem` for the fields every document shares. */
 export type UpdateLineItem = {
-  (index: number, field: "name" | "currency", value: string): void;
+  (index: number, field: "name", value: string): void;
   (index: number, field: "quantity" | "rate", value: number): void;
 };
 
@@ -176,21 +175,7 @@ export function LineItemEditor({
                     value={item.rate || 0}
                   />
                 </Field>
-                <Field label="Currency">
-                  <Select
-                    items={[
-                      { value: "RM", label: "MYR" },
-                      { value: "USD", label: "USD" },
-                    ]}
-                    onValueChange={(value) => {
-                      if (value !== null) {
-                        updateItem(itemIndex, "currency", value);
-                      }
-                    }}
-                    value={itemCurrency}
-                  />
-                </Field>
-                <Field label="Amount">
+                <Field className="col-span-2" label="Amount">
                   <Input
                     inputClassName="jt-num"
                     readOnly

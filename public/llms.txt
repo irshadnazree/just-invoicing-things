@@ -43,7 +43,7 @@ Registered on every page through `document.modelContext` (falling back to the le
 
 ## Input shapes
 
-Dates are `YYYY-MM-DD`, must be real calendar dates (`2026-02-30` is rejected) and default to today. A missing number continues from the highest `INV-YYYY-NNN` / `QUO-YYYY-NNN` already used this year. A company is a string or `{ company: "..." }`. Currency is `"RM"` (Malaysian ringgit, also accepted as `"MYR"`) or `"USD"`, default `"RM"`. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored, and a blank `""` currency or payment type counts as unset).
+Dates are `YYYY-MM-DD`, must be real calendar dates (`2026-02-30` is rejected) and default to today. A missing number continues from the highest `INV-YYYY-NNN` / `QUO-YYYY-NNN` already used this year. A company is a string or `{ company: "..." }`. Every amount is in Malaysian ringgit: `currency` is optional and accepts only `"RM"` (or its alias `"MYR"`); other currencies are rejected. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored, and a blank `""` currency or payment type counts as unset).
 
 Invoice (needs `invoiceTo` or at least one item):
 
@@ -54,7 +54,7 @@ Invoice (needs `invoiceTo` or at least one item):
   invoiceFrom: "My Studio",          // who is billing
   invoiceTo: "Client Sdn Bhd",       // the client
   bankAccount: "Maybank 1234567890", // optional, printed on the invoice
-  currency: "RM",                    // applies to every item
+  currency: "RM",                    // optional; RM is the only currency
   reductionAmount: 0,                // discount taken off the subtotal, >= 0
   items: [{ name: "Design", details: ["Landing page"], code: "D1", quantity: 1, rate: 2500 }]
 }
@@ -73,16 +73,16 @@ Quotation (needs `projectTitle`):
   projectTitle: "Website revamp",
   paymentType: "One-time payment",   // or "Recurring payment" (no deposit; depositPercent is ignored)
   bankAccount: "Maybank 1234567890",
-  currency: "RM",                    // default for items without their own currency
+  currency: "RM",                    // optional; RM is the only currency
   depositPercent: 50,                // 0-100
   hasSecondPayment: false,
   secondPaymentPercent: 0,           // 0-100; deposit (if any) + second payment must not exceed 100
   terms: ["Valid for 30 days"],
-  items: [{ name: "Build", details: [], quantity: 1, rate: 8000, currency: "USD" }]
+  items: [{ name: "Build", details: [], quantity: 1, rate: 8000 }]
 }
 ```
 
-Quotation items may mix currencies; totals, deposits, second payments and final payments are returned per currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`). Invoice results carry `subtotal`, `reduction` and `total`. Amounts are rounded to 2 decimals the same way the printed document shows them.
+Quotation totals, deposits, second payments and final payments are returned as maps keyed by currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`), which today always have the single key `"RM"`. Invoice results carry `subtotal`, `reduction` and `total`. Amounts are rounded to 2 decimals the same way the printed document shows them.
 
 ## Storage
 

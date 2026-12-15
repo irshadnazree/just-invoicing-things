@@ -79,14 +79,15 @@ describe("createInvoice", () => {
       invoiceId: "INV-2020-050",
       invoiceDate: "2020-02-03",
       invoiceTo: { company: "Client" },
-      currency: "USD",
+      currency: "MYR",
       items: [
         { name: "Work", rate: 10, quantity: 3, amount: 30, currency: "RM" },
       ],
     });
     expect(result.id).not.toBe("old-id");
     expect(result.number).toBe("INV-2020-050");
-    expect(result.document.items[0].currency).toBe("USD");
+    expect(result.document.currency).toBe("RM");
+    expect(result.document.items[0].currency).toBe("RM");
   });
 
   it("rejects invalid or empty input without saving", async () => {
@@ -94,8 +95,16 @@ describe("createInvoice", () => {
       /client \(invoiceTo\) or at least one item/
     );
     expect(
-      await rejectionOf(addInvoice({ invoiceTo: "A", currency: "EUR" }))
+      await rejectionOf(addInvoice({ invoiceTo: "A", currency: "USD" }))
     ).toMatch(/currency/);
+    expect(
+      await rejectionOf(
+        addQuotation({
+          projectTitle: "X",
+          items: [{ name: "Build", rate: 1, currency: "USD" }],
+        })
+      )
+    ).toMatch(/items\.0\.currency/);
     expect(
       await rejectionOf(
         addInvoice({ invoiceTo: "A", invoiceDate: "15/12/2026" })
@@ -119,11 +128,10 @@ describe("createInvoice", () => {
 });
 
 describe("createQuotation", () => {
-  it("defaults to a one-time payment and splits deposits per currency", async () => {
+  it("defaults to a one-time payment and splits the payments in RM", async () => {
     const result = await addQuotation({
       projectTitle: "Website",
       quotationFor: "Client",
-      currency: "USD",
       depositPercent: 50,
       hasSecondPayment: true,
       secondPaymentPercent: 30,
@@ -135,15 +143,14 @@ describe("createQuotation", () => {
     });
     expect(result.number).toBe(`QUO-${year}-001`);
     expect(result.paymentType).toBe("One-time payment");
-    expect(result.totalByCurrency).toEqual({ USD: 1000, RM: 500 });
+    expect(result.totalByCurrency).toEqual({ RM: 1500 });
     const full = getDocument("quotation", result.id);
     expect("depositByCurrency" in full && full.depositByCurrency).toEqual({
-      USD: 500,
-      RM: 250,
+      RM: 750,
     });
     expect(
       "finalPaymentByCurrency" in full && full.finalPaymentByCurrency
-    ).toEqual({ USD: 200, RM: 100 });
+    ).toEqual({ RM: 300 });
   });
 
   it("requires a project title and payments within 100%", async () => {
@@ -200,7 +207,6 @@ describe("update and lookup", () => {
     });
     const updated = await update("invoice", created.number, {
       invoiceTo: "Renamed",
-      currency: "USD",
     });
     expect(updated.id).toBe(created.id);
     expect(updated.to).toBe("Renamed");
@@ -211,13 +217,13 @@ describe("update and lookup", () => {
         quantity: 1,
         code: "",
         details: [],
-        currency: "USD",
+        currency: "RM",
       },
     ]);
     expect(updated.document.createdAt).toBe(created.document.createdAt);
   });
 
-  it("keeps item currencies when a patch touches neither items nor currency", async () => {
+  it("keeps a stored item currency (older USD documents) when a patch touches neither items nor currency", async () => {
     const created = await addInvoice({
       invoiceTo: "Client",
       items: [{ name: "A", rate: 10 }],

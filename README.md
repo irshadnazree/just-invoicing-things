@@ -5,7 +5,7 @@ A quotation and invoice generator built with TanStack Start, React, and TypeScri
 ## Features
 
 - **Quotation & Invoice Management**: Create, edit, duplicate, and delete quotations and invoices
-- **Rich Form Builder**: Dynamic line items with details, quantities, rates, and multi-currency support
+- **Rich Form Builder**: Dynamic line items with details, quantities, and rates, in Malaysian ringgit (RM)
 - **Payment Options**: Support for deposit payments, recurring payments, and second payment options
 - **Preview & Print**: Professional preview with optimized print styling for A4 format
 - **History & Search**: View all quotations with search and filter capabilities

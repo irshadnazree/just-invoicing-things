@@ -33,7 +33,7 @@ export const DOCUMENT_KINDS: ReadonlyArray<DocumentKind> = [
   "quotation",
 ];
 
-export const CURRENCIES = ["RM", "USD"] as const;
+export const CURRENCIES = ["RM"] as const;
 export const PAYMENT_TYPES = ["One-time payment", "Recurring payment"] as const;
 
 /** Each list keeps 100 documents; creating a 101st drops the oldest-created one. */
@@ -47,8 +47,8 @@ const exportedBlankAsMissing = (value: unknown) =>
 const currency = z.preprocess(
   exportedBlankAsMissing,
   z
-    .enum(["RM", "MYR", "USD"])
-    .transform((value) => (value === "MYR" ? "RM" : value))
+    .enum(["RM", "MYR"])
+    .transform(() => "RM")
     .optional()
 );
 

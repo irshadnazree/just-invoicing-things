@@ -2,7 +2,6 @@ import {
   Checkbox,
   Field,
   NumberField,
-  Select,
   Surface,
 } from "@irshadnazree/just-things-ui";
 
@@ -21,7 +20,6 @@ type PaymentSectionProps = {
 
 export default function PaymentSection({ onUpdateField }: PaymentSectionProps) {
   const {
-    currency,
     paymentType,
     depositPercent,
     hasSecondPayment,
@@ -39,21 +37,7 @@ export default function PaymentSection({ onUpdateField }: PaymentSectionProps) {
   return (
     <section className="flex flex-col gap-4">
       <SectionHeading>Payment details</SectionHeading>
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <Field className="col-span-2" label="Currency">
-          <Select
-            items={[
-              { value: "RM", label: "MYR" },
-              { value: "USD", label: "USD" },
-            ]}
-            onValueChange={(value) => {
-              if (value !== null) {
-                onUpdateField("currency", value);
-              }
-            }}
-            value={currency}
-          />
-        </Field>
+      <div className="grid grid-cols-2 gap-4">
         <Field
           className={cn(hasSecondPayment ? "col-span-1" : "col-span-2")}
           label="Deposit"
@@ -93,7 +77,9 @@ export default function PaymentSection({ onUpdateField }: PaymentSectionProps) {
         <div className="flex flex-col gap-4">
           {currencies.map((currencyKey) => (
             <div className="flex flex-col gap-2" key={currencyKey}>
-              <h3 className="jt-label">{currencyKey} totals</h3>
+              <h3 className="jt-label">
+                {currencies.length > 1 ? `${currencyKey} totals` : "Totals"}
+              </h3>
               <Surface
                 className={cn(
                   "grid gap-4",
