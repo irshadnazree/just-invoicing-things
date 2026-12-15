@@ -1,0 +1,427 @@
+import { z } from "zod";
+
+import { calculateInvoiceTotal } from "@/lib/utils";
+import { initialFormData as initialInvoice } from "@/stores/invoice-store";
+import { initialFormData as initialQuotation } from "@/stores/quotation-store";
+import type { InvoiceFormData } from "@/types/invoice";
+import type { QuotationFormData } from "@/types/quotation";
+import {
+  getDepositByCurrency,
+  getFinalPaymentByCurrency,
+  getSecondPaymentByCurrency,
+  getTotalByCurrency,
+} from "@/utils/calculations";
+import {
+  findInvoiceById,
+  generateId as generateInvoiceId,
+  isInvoiceValid,
+  loadInvoicesFromStorage,
+  saveInvoiceToArray,
+} from "@/utils/invoice";
+import {
+  findQuotationById,
+  generateId as generateQuotationId,
+  isQuotationValid,
+  loadQuotationsFromStorage,
+  saveQuotationToArray,
+} from "@/utils/quotation";
+
+export type DocumentKind = "invoice" | "quotation";
+
+export const DOCUMENT_KINDS: ReadonlyArray<DocumentKind> = [
+  "invoice",
+  "quotation",
+];
+
+export const CURRENCIES = ["RM", "USD"] as const;
+export const PAYMENT_TYPES = ["One-time payment", "Recurring payment"] as const;
+
+/** Each list keeps 100 documents; creating a 101st drops the oldest-created one. */
+export const STORAGE_LIMIT = 100;
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const currency = z
+  .enum(["RM", "MYR", "USD"])
+  .transform((value) => (value === "MYR" ? "RM" : value));
+
+const company = z
+  .union([z.string(), z.object({ company: z.string() }).strict()])
+  .transform((value) => ({
+    company: typeof value === "string" ? value : value.company,
+  }));
+
+const date = z
+  .string()
+  .regex(DATE_PATTERN, "Use a YYYY-MM-DD date")
+  .refine((value) => !Number.isNaN(Date.parse(value)), "Not a real date");
+
+const amount = z.number().finite();
+const percent = z.number().finite().min(0).max(100);
+
+const exportOnly = {
+  id: z.string().optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+};
+
+const invoiceItem = z
+  .object({
+    name: z.string(),
+    details: z.array(z.string()).default([]),
+    code: z.string().default(""),
+    quantity: amount.min(0).default(1),
+    rate: amount,
+    currency: currency.optional(),
+    amount: amount.optional(),
+  })
+  .strict();
+
+const invoiceInput = z
+  .object({
+    ...exportOnly,
+    invoiceId: z.string().trim().min(1).optional(),
+    invoiceDate: date.optional(),
+    invoiceFrom: company.optional(),
+    invoiceTo: company.optional(),
+    bankAccount: z.string().optional(),
+    currency: currency.optional(),
+    reductionAmount: amount.min(0).optional(),
+    items: z.array(invoiceItem).optional(),
+  })
+  .strict();
+
+const quotationItem = z
+  .object({
+    name: z.string(),
+    details: z.array(z.string()).default([]),
+    quantity: amount.min(0).default(1),
+    rate: amount,
+    currency: currency.optional(),
+    amount: amount.optional(),
+  })
+  .strict();
+
+const quotationInput = z
+  .object({
+    ...exportOnly,
+    quotationId: z.string().trim().min(1).optional(),
+    quotationDate: date.optional(),
+    quotationFrom: company.optional(),
+    quotationFor: company.optional(),
+    projectTitle: z.string().optional(),
+    paymentType: z.enum(PAYMENT_TYPES).optional(),
+    bankAccount: z.string().optional(),
+    currency: currency.optional(),
+    items: z.array(quotationItem).optional(),
+    depositPercent: percent.optional(),
+    hasSecondPayment: z.boolean().optional(),
+    secondPaymentPercent: percent.optional(),
+    terms: z.array(z.string()).optional(),
+  })
+  .strict();
+
+export type InvoiceInput = z.input<typeof invoiceInput>;
+export type QuotationInput = z.input<typeof quotationInput>;
+
+function parse<T extends z.ZodType>(
+  schema: T,
+  input: unknown,
+  label: string
+): z.output<T> {
+  const result = schema.safeParse(input ?? {});
+  if (result.success) {
+    return result.data;
+  }
+  const problems = result.error.issues
+    .map((issue) => `${issue.path.join(".") || label}: ${issue.message}`)
+    .join("; ");
+  throw new Error(`Invalid ${label}. ${problems}`);
+}
+
+const round = (value: number) => Math.round(value * 100) / 100;
+
+function roundAll(values: Record<string, number>) {
+  return Object.fromEntries(
+    Object.entries(values).map(([key, value]) => [key, round(value)])
+  );
+}
+
+function applyInvoice(
+  base: InvoiceFormData,
+  raw: unknown,
+  label: string
+): InvoiceFormData {
+  const {
+    id: _id,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+    items,
+    ...fields
+  } = parse(invoiceInput, raw, label);
+  const next = { ...base, ...fields };
+  const docCurrency = next.currency || "RM";
+  const nextItems = items
+    ? items.map(({ amount: _amount, ...item }) => item)
+    : base.items;
+  return {
+    ...next,
+    currency: docCurrency,
+    items: nextItems.map((item) => ({ ...item, currency: docCurrency })),
+  };
+}
+
+function applyQuotation(
+  base: QuotationFormData,
+  raw: unknown,
+  label: string
+): QuotationFormData {
+  const {
+    id: _id,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+    items,
+    ...fields
+  } = parse(quotationInput, raw, label);
+  const next = { ...base, ...fields };
+  const docCurrency = next.currency || "RM";
+  const nextItems = items
+    ? items.map(({ amount: _amount, ...item }) => ({
+        ...item,
+        currency: item.currency ?? docCurrency,
+      }))
+    : base.items.map((item) =>
+        fields.currency ? { ...item, currency: docCurrency } : item
+      );
+  const deposit = next.depositPercent;
+  const second = next.hasSecondPayment ? next.secondPaymentPercent : 0;
+  if (deposit + second > 100) {
+    throw new Error(
+      `Invalid ${label}. depositPercent + secondPaymentPercent must not exceed 100.`
+    );
+  }
+  return { ...next, currency: docCurrency, items: nextItems };
+}
+
+export function invoiceTotals(invoice: InvoiceFormData) {
+  const subtotal = invoice.items.reduce(
+    (sum, item) => sum + item.quantity * item.rate,
+    0
+  );
+  return {
+    currency: invoice.currency,
+    subtotal: round(subtotal),
+    reduction: round(invoice.reductionAmount || 0),
+    total: round(calculateInvoiceTotal(invoice)),
+  };
+}
+
+export function quotationTotals(quotation: QuotationFormData) {
+  const totals = getTotalByCurrency(quotation.items);
+  const deposits = getDepositByCurrency(
+    quotation.paymentType,
+    quotation.depositPercent,
+    totals
+  );
+  const secondPayments = getSecondPaymentByCurrency(
+    quotation.hasSecondPayment,
+    quotation.secondPaymentPercent,
+    totals
+  );
+  return {
+    totalByCurrency: roundAll(totals),
+    depositByCurrency: roundAll(deposits),
+    secondPaymentByCurrency: roundAll(secondPayments),
+    finalPaymentByCurrency: roundAll(
+      getFinalPaymentByCurrency(totals, deposits, secondPayments)
+    ),
+  };
+}
+
+function invoiceSummary(invoice: InvoiceFormData) {
+  return {
+    kind: "invoice" as const,
+    id: invoice.id,
+    number: invoice.invoiceId,
+    date: invoice.invoiceDate,
+    from: invoice.invoiceFrom.company,
+    to: invoice.invoiceTo.company,
+    itemCount: invoice.items.length,
+    ...invoiceTotals(invoice),
+    editPath: `/invoice/${invoice.id}`,
+    updatedAt: invoice.updatedAt,
+  };
+}
+
+function quotationSummary(quotation: QuotationFormData) {
+  return {
+    kind: "quotation" as const,
+    id: quotation.id,
+    number: quotation.quotationId,
+    date: quotation.quotationDate,
+    projectTitle: quotation.projectTitle,
+    paymentType: quotation.paymentType,
+    from: quotation.quotationFrom.company,
+    to: quotation.quotationFor.company,
+    itemCount: quotation.items.length,
+    totalByCurrency: roundAll(getTotalByCurrency(quotation.items)),
+    editPath: `/quotation/${quotation.id}`,
+    updatedAt: quotation.updatedAt,
+  };
+}
+
+export type InvoiceSummary = ReturnType<typeof invoiceSummary>;
+export type QuotationSummary = ReturnType<typeof quotationSummary>;
+export type DocumentSummary = InvoiceSummary | QuotationSummary;
+
+export function assertKind(kind: unknown): DocumentKind {
+  if (kind === "invoice" || kind === "quotation") {
+    return kind;
+  }
+  throw new Error('kind must be "invoice" or "quotation".');
+}
+
+/** Saved documents, most recently updated first. Omit `kind` for both. */
+export function listDocuments(kind?: DocumentKind): Array<DocumentSummary> {
+  const invoices =
+    kind === "quotation" ? [] : loadInvoicesFromStorage().map(invoiceSummary);
+  const quotations =
+    kind === "invoice" ? [] : loadQuotationsFromStorage().map(quotationSummary);
+  return [...invoices, ...quotations].sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt)
+  );
+}
+
+/** Looks up by the internal `id` first, then by the document number (e.g. `INV-2026-001`). */
+export function findInvoice(ref: string): InvoiceFormData | null {
+  return (
+    findInvoiceById(ref) ??
+    loadInvoicesFromStorage().find((invoice) => invoice.invoiceId === ref) ??
+    null
+  );
+}
+
+/** Looks up by the internal `id` first, then by the document number (e.g. `QUO-2026-001`). */
+export function findQuotation(ref: string): QuotationFormData | null {
+  return (
+    findQuotationById(ref) ??
+    loadQuotationsFromStorage().find(
+      (quotation) => quotation.quotationId === ref
+    ) ??
+    null
+  );
+}
+
+function requireRef(ref: unknown): string {
+  if (typeof ref !== "string" || !ref.trim()) {
+    throw new Error("id must be a document id or number, as a string.");
+  }
+  return ref.trim();
+}
+
+function notFound(kind: DocumentKind, ref: string) {
+  return new Error(`No ${kind} with id or number "${ref}".`);
+}
+
+/** One saved invoice with its totals. */
+export function getInvoiceDocument(ref: unknown) {
+  const key = requireRef(ref);
+  const invoice = findInvoice(key);
+  if (!invoice) {
+    throw notFound("invoice", key);
+  }
+  return { ...invoiceSummary(invoice), document: invoice };
+}
+
+/** One saved quotation with its totals and deposit and payment splits. */
+export function getQuotationDocument(ref: unknown) {
+  const key = requireRef(ref);
+  const quotation = findQuotation(key);
+  if (!quotation) {
+    throw notFound("quotation", key);
+  }
+  return {
+    ...quotationSummary(quotation),
+    ...quotationTotals(quotation),
+    document: quotation,
+  };
+}
+
+export function getDocument(kind: DocumentKind, ref: unknown) {
+  return kind === "invoice"
+    ? getInvoiceDocument(ref)
+    : getQuotationDocument(ref);
+}
+
+function persistInvoice(invoice: InvoiceFormData) {
+  if (!isInvoiceValid(invoice)) {
+    throw new Error(
+      "An invoice needs a client (invoiceTo) or at least one item."
+    );
+  }
+  if (!saveInvoiceToArray(invoice)) {
+    throw new Error("The browser refused to save the invoice (storage full?).");
+  }
+  const saved = findInvoiceById(invoice.id);
+  if (!saved) {
+    throw new Error("The invoice was not found after saving.");
+  }
+  return saved;
+}
+
+function persistQuotation(quotation: QuotationFormData) {
+  if (!isQuotationValid(quotation)) {
+    throw new Error("A quotation needs a projectTitle.");
+  }
+  if (!saveQuotationToArray(quotation)) {
+    throw new Error(
+      "The browser refused to save the quotation (storage full?)."
+    );
+  }
+  const saved = findQuotationById(quotation.id);
+  if (!saved) {
+    throw new Error("The quotation was not found after saving.");
+  }
+  return saved;
+}
+
+/** Validate, number and save a new invoice. Missing number and date are generated like in the editor. */
+export function createInvoice(input: unknown): InvoiceFormData {
+  const draft = applyInvoice(
+    { ...initialInvoice, id: "", invoiceId: "", invoiceDate: "" },
+    input,
+    "invoice"
+  );
+  return persistInvoice(generateInvoiceId(draft));
+}
+
+/** Validate, number and save a new quotation. Defaults to a one-time payment in RM. */
+export function createQuotation(input: unknown): QuotationFormData {
+  const draft = applyQuotation(
+    { ...initialQuotation, paymentType: "One-time payment", currency: "RM" },
+    input,
+    "quotation"
+  );
+  return persistQuotation(generateQuotationId(draft));
+}
+
+/** Merge `patch` into a saved document. A given `items` or `terms` list replaces the old one. */
+export function updateDocument(
+  kind: DocumentKind,
+  ref: unknown,
+  patch: unknown
+): InvoiceFormData | QuotationFormData {
+  const key = requireRef(ref);
+  if (kind === "invoice") {
+    const existing = findInvoice(key);
+    if (!existing) {
+      throw notFound(kind, key);
+    }
+    return persistInvoice(applyInvoice(existing, patch, "patch"));
+  }
+  const existing = findQuotation(key);
+  if (!existing) {
+    throw notFound(kind, key);
+  }
+  return persistQuotation(applyQuotation(existing, patch, "patch"));
+}

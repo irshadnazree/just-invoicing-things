@@ -1,0 +1,106 @@
+# just invoicing things
+
+> Free, open-source quotation and invoice generator that runs in the browser. Documents are saved only in the browser's localStorage (nothing is uploaded), and PDFs come from the browser's own print dialog.
+
+Live app: https://finance.ruxera.com/
+Quotations: https://finance.ruxera.com/quotation
+Invoices: https://finance.ruxera.com/invoice
+Source code & repository agent guide: https://github.com/irshadnazree/just-invoicing-things
+
+## Use with a browser agent (recommended, no form filling)
+
+Do not type into the editor. Every page exposes `window.justInvoicingThings`, which validates input, numbers the document and saves it in one call:
+
+1. Open `https://finance.ruxera.com/` and wait for the page to load.
+2. Evaluate `await window.justInvoicingThings.createInvoice({ ... }, { open: "preview" })` (or `createQuotation`). Input shapes are below.
+3. Read the returned JSON: `id`, `number` (e.g. `INV-2026-001`), `to`, totals, `editPath` and the full `document`.
+4. To make a PDF, see "PDFs" below. The preview is already open when you pass `{ open: "preview" }`.
+
+Evaluate `window.justInvoicingThings.help` for a one-screen summary. Every method throws an `Error` with a readable message on bad input, and nothing is saved when validation fails.
+
+## API methods (`window.justInvoicingThings`)
+
+- `list(kind?)`: summaries of saved documents, newest first. `kind` is `"invoice"` or `"quotation"`; omit it for both.
+- `get(kind, idOrNumber)`: one document with totals. Accepts the internal `id` or the document number (`INV-2026-001`, `QUO-2026-001`).
+- `createInvoice(input, { open? })`: validate, number, date and save an invoice.
+- `createQuotation(input, { open? })`: validate, number, date and save a quotation.
+- `update(kind, idOrNumber, patch, { open? })`: merge `patch` into a saved document. A given `items` or `terms` list replaces the old one; other fields merge.
+- `open(kind, idOrNumber, view?)`: show a saved document. `view` is `"edit"` (default) or `"preview"`.
+- `version` (currently `1`) and `help` (plain-text summary).
+
+`open` takes `"none"` (default for create and update), `"edit"` or `"preview"`. All methods except `list` and `get` return promises.
+
+## WebMCP tools
+
+Registered on every page through `document.modelContext` (falling back to the legacy `navigator.modelContext`). Each tool has a JSON Schema for its input and returns a plain JSON object.
+
+- `list_documents` `{ kind? }` (read-only)
+- `get_document` `{ kind, id }` (read-only)
+- `create_invoice` `{ ...invoice input, open? }`
+- `create_quotation` `{ ...quotation input, open? }`
+- `update_document` `{ kind, id, patch, open? }`
+- `open_document` `{ kind, id, view? }`
+
+## Input shapes
+
+Dates are `YYYY-MM-DD` and default to today. A company is a string or `{ company: "..." }`. Currency is `"RM"` (Malaysian ringgit, also accepted as `"MYR"`) or `"USD"`, default `"RM"`. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored).
+
+Invoice (needs `invoiceTo` or at least one item):
+
+```js
+{
+  invoiceId: "INV-2026-007",        // optional; next INV-YYYY-NNN when omitted
+  invoiceDate: "2026-12-15",
+  invoiceFrom: "My Studio",          // who is billing
+  invoiceTo: "Client Sdn Bhd",       // the client
+  bankAccount: "Maybank 1234567890", // optional, printed on the invoice
+  currency: "RM",                    // applies to every item
+  reductionAmount: 0,                // discount taken off the subtotal, >= 0
+  items: [{ name: "Design", details: ["Landing page"], code: "D1", quantity: 1, rate: 2500 }]
+}
+```
+
+Item fields: `name` and `rate` are required; `details` (bullet lines, default `[]`), `code` (default `""`) and `quantity` (default `1`, >= 0) are optional.
+
+Quotation (needs `projectTitle`):
+
+```js
+{
+  quotationId: "QUO-2026-003",       // optional; next QUO-YYYY-NNN when omitted
+  quotationDate: "2026-12-15",
+  quotationFrom: "My Studio",
+  quotationFor: "Client Sdn Bhd",
+  projectTitle: "Website revamp",
+  paymentType: "One-time payment",   // or "Recurring payment" (no deposit)
+  bankAccount: "Maybank 1234567890",
+  currency: "RM",                    // default for items without their own currency
+  depositPercent: 50,                // 0-100
+  hasSecondPayment: false,
+  secondPaymentPercent: 0,           // 0-100; deposit + second payment must not exceed 100
+  terms: ["Valid for 30 days"],
+  items: [{ name: "Build", details: [], quantity: 1, rate: 8000, currency: "USD" }]
+}
+```
+
+Quotation items may mix currencies; totals, deposits, second payments and final payments are returned per currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`). Invoice results carry `subtotal`, `reduction` and `total`. Amounts are rounded to 2 decimals.
+
+## Storage
+
+- Documents live only in this browser's localStorage (`invoices` and `quotations` keys). Another browser, profile or private window sees none of them, and clearing site data deletes them.
+- Each list holds 100 documents. Creating a 101st drops the oldest-created one; updating a document keeps its place.
+- If the browser refuses a write (storage full), the call throws and nothing changes.
+
+## PDFs
+
+There is no PDF API: PDFs come from printing the preview page, which has A4 print styles.
+
+- With a browser agent: `await justInvoicingThings.open("invoice", "INV-2026-001", "preview")`, then print. In a headed browser that is the print dialog (`window.print()`, "Save as PDF"). Headless, use CDP `Page.printToPDF` (Playwright `page.pdf({ format: "A4", printBackground: true })`) on the preview page.
+- `/invoice/preview` and `/quotation/preview` show whichever document was last opened in this tab, so always go through `open(..., "preview")` rather than loading the URL directly.
+- The print dialog's suggested file name is `<number>-<first word of from>-<first word of to>`.
+
+## Pages
+
+- `/`: dashboard with counts and recent documents.
+- `/quotation`, `/invoice`: searchable lists.
+- `/quotation/new`, `/invoice/new`: empty editors. `/quotation/<id>`, `/invoice/<id>`: edit a saved document (the `editPath` in API results).
+- `/quotation/preview`, `/invoice/preview`: print previews.

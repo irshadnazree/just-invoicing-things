@@ -14,6 +14,10 @@ A modern, full-featured quotation generator built with TanStack Start, React, an
 - **Local Storage**: All quotations are saved locally in your browser
 - **Responsive Design**: Works seamlessly on desktop and mobile devices
 
+## For AI agents
+
+Agents should not fill in the forms. Every page exposes `window.justInvoicingThings` (and WebMCP tools in browsers that support them) to create, update and open quotations and invoices in one call, for example `await justInvoicingThings.createInvoice({ invoiceTo: "Client", items: [{ name: "Design", rate: 2500 }] }, { open: "preview" })`. See [`/llms.txt`](https://finance.ruxera.com/llms.txt) for the full reference and [AGENTS.md](AGENTS.md) for working on the code.
+
 ## Tech Stack
 
 - **Framework**: [TanStack Start](https://tanstack.com/start) (React with SSR)

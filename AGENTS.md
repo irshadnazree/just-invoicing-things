@@ -1,5 +1,16 @@
 # Agent notes
 
+## Driving the app as an agent
+
+Create, read and update quotations and invoices through the page API instead of filling in the editor. Full reference: [`public/llms.txt`](public/llms.txt) (served at `https://finance.ruxera.com/llms.txt`).
+
+- Every page installs `window.justInvoicingThings` (`list`, `get`, `createInvoice`, `createQuotation`, `update`, `open`, `help`) and registers the WebMCP tools `list_documents`, `get_document` (both read-only), `create_invoice`, `create_quotation`, `update_document` and `open_document` on `document.modelContext` (or the legacy `navigator.modelContext`).
+- Input is validated with zod before anything is saved; unknown fields are rejected. Numbers (`INV-YYYY-NNN`, `QUO-YYYY-NNN`) and dates are generated when omitted, exactly as the editor does.
+- Documents live only in localStorage, 100 per list (creating a 101st drops the oldest-created).
+- To make a PDF, call `open(kind, id, "preview")` and print the page (`window.print()`, or CDP `Page.printToPDF` headlessly). The preview routes render whatever the store holds, so loading `/invoice/preview` directly shows nothing.
+- Code: `src/agent/documents.ts` (schemas, create/update/list/get, totals), `src/agent/agent-api.ts` (`window.justInvoicingThings`, WebMCP tool definitions, navigation), `src/agent/webmcp.ts` (registration that never throws). `src/routes/__root.tsx` installs it.
+- **Keep the docs in step:** a new tool, method, input field or behaviour change must update `public/llms.txt`, the `help` text in `src/agent/agent-api.ts`, the tool's `inputSchema`, and this section in the same commit.
+
 ## UI components (`@irshadnazree/just-things-ui`)
 
 - **Default to `@irshadnazree/just-things-ui` for all UI components.** Always check its exports (`node_modules/@irshadnazree/just-things-ui/dist/index.d.ts` or `README.md`) and use package components (`AppHeader`, `AppHeaderBadge`, `Button`, `Input`, `Textarea`, `Select`, `NumberField`, `Checkbox`, `Switch`, `Slider`, `SegmentedControl`, `ChipGroup`, `Field`, `Surface`, `Glass`, `Tag`, `Table`, `Dialog`, `ConfirmDialog`, `Sheet`, `EmptyState`, `Progress`, `Spinner`, `Skeleton`, `ToastProvider`/`useToast`, `ThemeToggle`) instead of creating new local UI primitives or custom controls.

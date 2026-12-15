@@ -4,9 +4,15 @@ import {
   ToastProvider,
   useTheme,
 } from "@irshadnazree/just-things-ui";
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useRouter,
+} from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { installAgentApi } from "@/agent/agent-api";
 import Footer from "@/components/shared/footer";
 import Navbar from "@/components/shared/navbar";
 
@@ -41,6 +47,11 @@ export const Route = createRootRoute({
       {
         title: "Just an Invoicing Generator",
       },
+      {
+        name: "description",
+        content:
+          "Create quotations and invoices and print them to PDF. Everything is saved only in your browser.",
+      },
     ],
     links: [
       {
@@ -51,6 +62,12 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.json" },
+      {
+        rel: "alternate",
+        type: "text/plain",
+        title: "LLM Documentation (llms.txt)",
+        href: "/llms.txt",
+      },
     ],
   }),
   shellComponent: RootDocument,
@@ -76,6 +93,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         </a>
         <ToastProvider>
           <ThemeColor />
+          <AgentApi />
           <Navbar />
           <main
             className="mx-auto my-2 w-full max-w-400 grow px-4 md:my-3 md:px-8 lg:px-16 xl:my-4 xl:px-25"
@@ -100,5 +118,14 @@ function ThemeColor() {
       meta.content = THEME_COLORS[resolvedTheme];
     }
   }, [resolvedTheme]);
+  return null;
+}
+
+function AgentApi() {
+  const router = useRouter();
+  useEffect(
+    () => installAgentApi((target) => router.navigate(target)),
+    [router]
+  );
   return null;
 }
