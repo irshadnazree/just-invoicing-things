@@ -77,30 +77,22 @@ bun run deploy
 
 ```
 src/
-├── components/
-│   ├── hooks/          # Custom hooks (calculations)
-│   ├── page/           # Page components (quotation form)
-│   ├── providers/      # Context providers
-│   ├── shared/         # Shared components (navbar, theme toggle)
-│   └── ui/             # UI components (button, input, card, etc.)
-├── lib/
-│   ├── provider/       # Theme provider
-│   ├── theme.ts        # Theme utilities
-│   └── utils.tsx       # Utility functions
-├── routes/
-│   ├── __root.tsx      # Root layout
-│   ├── index.tsx       # Home page
-│   ├── quotation/      # Quotation routes
-│   │   ├── index.tsx   # Redirect to new quotation
-│   │   ├── $quotation.tsx  # Quotation form/edit
-│   │   └── preview.tsx # Preview page
-│   └── history/        # History page
-├── stores/
-│   └── quotation-store.ts  # Zustand store for quotations
-├── types/
-│   └── quotation.ts    # TypeScript types
-└── utils/
-    └── quotation.ts    # Quotation utilities
+├── routes/             # File-based routes; thin wrappers around feature pages
+│   ├── __root.tsx      # Root layout, installs the agent API
+│   ├── index.tsx       # Dashboard
+│   ├── invoice/        # /invoice list, /invoice/$invoice editor, /invoice/preview
+│   └── quotation/      # /quotation list, /quotation/$quotation editor, /quotation/preview
+├── features/
+│   ├── dashboard/      # Dashboard page and its cards
+│   ├── invoice/        # Invoice pages, editor sections, store, types, storage
+│   └── quotation/      # Quotation pages, editor sections, store, types, storage, payment maths
+├── shared/
+│   ├── components/     # Navbar, footer, page header, list views, line item editor,
+│   │                   # document/ (printed document parts)
+│   └── lib/            # Formatting, printing, ids, localStorage helpers
+├── agent/              # window.justInvoicingThings and WebMCP tools
+├── router.tsx
+└── styles.css
 ```
 
 ## Usage

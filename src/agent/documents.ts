@@ -1,30 +1,30 @@
 import { z } from "zod";
 
-import { calculateInvoiceTotal } from "@/lib/utils";
-import { initialFormData as initialInvoice } from "@/stores/invoice-store";
-import { initialFormData as initialQuotation } from "@/stores/quotation-store";
-import type { InvoiceFormData } from "@/types/invoice";
-import type { QuotationFormData } from "@/types/quotation";
-import {
-  getDepositByCurrency,
-  getFinalPaymentByCurrency,
-  getSecondPaymentByCurrency,
-  getTotalByCurrency,
-} from "@/utils/calculations";
 import {
   findInvoiceById,
   generateId as generateInvoiceId,
   isInvoiceValid,
   loadInvoicesFromStorage,
   saveInvoiceToArray,
-} from "@/utils/invoice";
+} from "@/features/invoice/storage";
+import { initialFormData as initialInvoice } from "@/features/invoice/store";
+import type { InvoiceFormData } from "@/features/invoice/types";
+import {
+  getDepositByCurrency,
+  getFinalPaymentByCurrency,
+  getSecondPaymentByCurrency,
+  getTotalByCurrency,
+} from "@/features/quotation/calculations";
 import {
   findQuotationById,
   generateId as generateQuotationId,
   isQuotationValid,
   loadQuotationsFromStorage,
   saveQuotationToArray,
-} from "@/utils/quotation";
+} from "@/features/quotation/storage";
+import { initialFormData as initialQuotation } from "@/features/quotation/store";
+import type { QuotationFormData } from "@/features/quotation/types";
+import { calculateInvoiceTotal } from "@/shared/lib/utils";
 
 export type DocumentKind = "invoice" | "quotation";
 

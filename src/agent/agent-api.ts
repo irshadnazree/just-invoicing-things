@@ -1,5 +1,5 @@
-import { useInvoiceStore } from "@/stores/invoice-store";
-import { useQuotationStore } from "@/stores/quotation-store";
+import { useInvoiceStore } from "@/features/invoice/store";
+import { useQuotationStore } from "@/features/quotation/store";
 
 import {
   assertKind,

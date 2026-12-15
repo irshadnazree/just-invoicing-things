@@ -11,11 +11,21 @@ Create, read and update quotations and invoices through the page API instead of 
 - Code: `src/agent/documents.ts` (schemas, create/update/list/get, totals), `src/agent/agent-api.ts` (`window.justInvoicingThings`, WebMCP tool definitions, navigation), `src/agent/webmcp.ts` (registration that never throws). `src/routes/__root.tsx` installs it.
 - **Keep the docs in step:** a new tool, method, input field or behaviour change must update `public/llms.txt`, the `help` text in `src/agent/agent-api.ts`, the tool's `inputSchema`, and this section in the same commit.
 
+## Layout
+
+- `src/routes/`: file-based routes (TanStack Router). Keep them thin: define the route and render a feature page; the dashboard route also maps invoices and quotations into `DashboardDocument`s.
+- `src/features/<feature>/`: one folder per product area (`dashboard`, `invoice`, `quotation`) with its pages, store, types, storage and logic side by side, plus a `components/` subfolder for its editor sections.
+- `src/shared/components/`: UI used by more than one feature: navbar, footer, page header, save status, not-found page, `use-navigation-warning`, the list views in `history/`, the `LineItemEditor`, and the printed-document parts in `document/` (`DocumentPreviewPage`, `DocumentItemRow`, `DocumentTotalRow`).
+- `src/shared/lib/`: non-UI helpers used by more than one feature: `utils` (`cn`, currency formatting, totals, JSON export, print file names), `print`, `date-input`, `id-helpers`, `storage-helpers` and `types`.
+- `src/agent/`: the scripting API and WebMCP tools.
+- Tests live in a `__tests__/` folder next to the code they cover.
+- Dependency direction: `routes/` → `features/*` → `shared/`, and `agent/` → `features/*` + `shared/`. Features never import each other, and `shared/` imports neither features nor `agent/`. When a module gains a second feature as a user, move it into `shared/`.
+
 ## UI components (`@irshadnazree/just-things-ui`)
 
 - **Default to `@irshadnazree/just-things-ui` for all UI components.** Always check its exports (`node_modules/@irshadnazree/just-things-ui/dist/index.d.ts` or `README.md`) and use package components (`AppHeader`, `AppHeaderBadge`, `Button`, `Input`, `Textarea`, `Select`, `NumberField`, `Checkbox`, `Switch`, `Slider`, `SegmentedControl`, `ChipGroup`, `Field`, `Surface`, `Glass`, `Tag`, `Table`, `Dialog`, `ConfirmDialog`, `Sheet`, `EmptyState`, `Progress`, `Spinner`, `Skeleton`, `ToastProvider`/`useToast`, `ThemeToggle`) instead of creating new local UI primitives or custom controls.
 - **If no usable component exists, stop and tell the user.** Do not build a new custom UI component or local primitive in this repo when `@irshadnazree/just-things-ui` lacks a needed control, surface, overlay, or capability — let the user know what is missing so it can be added to `just-things-ui` first.
-- **Composition and styling boundaries:** Local components under `src/components/` should only compose `@irshadnazree/just-things-ui` components for domain workflows. Use Tailwind and app CSS only for layout and arrangement (grid, flex, spacing, widths, positioning) with `--jt-*` theme tokens — never restyle package components, use raw colors, or add inline styles (enforced by `@shadcn/lint` in `oxlint.config.ts`).
+- **Composition and styling boundaries:** Local components under `src/features/*/` and `src/shared/components/` should only compose `@irshadnazree/just-things-ui` components for domain workflows. Use Tailwind and app CSS only for layout and arrangement (grid, flex, spacing, widths, positioning) with `--jt-*` theme tokens — never restyle package components, use raw colors, or add inline styles (enforced by `@shadcn/lint` in `oxlint.config.ts`).
 
 ## Checks and conventions
 

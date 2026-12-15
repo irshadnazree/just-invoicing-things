@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 
-import { useInvoiceStore } from "@/stores/invoice-store";
+import { useInvoiceStore } from "@/features/invoice/store";
 
 import {
   addInvoice,

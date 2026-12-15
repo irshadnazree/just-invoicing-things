@@ -13,8 +13,8 @@ import {
 import { useEffect } from "react";
 
 import { installAgentApi } from "@/agent/agent-api";
-import Footer from "@/components/shared/footer";
-import Navbar from "@/components/shared/navbar";
+import Footer from "@/shared/components/footer";
+import Navbar from "@/shared/components/navbar";
 
 import appCss from "../styles.css?url";
 
