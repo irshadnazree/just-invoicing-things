@@ -1,10 +1,11 @@
 # just invoicing things
 
-> Free quotation and invoice generator that runs in the browser. Documents are saved only in the browser's localStorage (nothing is uploaded), and PDFs come from the browser's own print dialog.
+> Free, open-source quotation and invoice generator that runs in the browser. Documents are saved only in the browser's localStorage (nothing is uploaded), and PDFs come from the browser's own print dialog.
 
 Live app: https://finance.ruxera.com/
 Quotations: https://finance.ruxera.com/quotation
 Invoices: https://finance.ruxera.com/invoice
+Source code & repository agent guide: https://github.com/irshadnazree/just-invoicing-things
 
 ## Use with a browser agent (recommended, no form filling)
 
