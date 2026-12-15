@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --port 3773",
+    "dev": "vite dev --port 5503",
     "build": "cf build",
     "serve": "vite preview",
     "test": "bun test --pass-with-no-tests",

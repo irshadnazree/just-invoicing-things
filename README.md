@@ -45,7 +45,7 @@ Start the development server:
 bun run dev
 ```
 
-The application will be available at `http://localhost:3773`
+The application will be available at `http://localhost:5503`
 
 ### Building for Production
 
