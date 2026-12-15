@@ -18,6 +18,15 @@ import Navbar from "@/components/shared/navbar";
 
 import appCss from "../styles.css?url";
 
+const SITE_URL = "https://finance.ruxera.com";
+const SITE_NAME = "just invoicing things";
+const SITE_TITLE = "Just an Invoicing Generator";
+const SITE_DESCRIPTION =
+  "Create quotations and invoices and print them to PDF. Everything is saved only in your browser.";
+const OG_IMAGE = `${SITE_URL}/og-image.png`;
+const OG_IMAGE_ALT =
+  "just invoicing things: quotations and invoices, printed to PDF, saved only in your browser";
+
 const THEME_COLORS = { light: "#edece7", dark: "#0c0d0f" } as const;
 
 // WARNING: Before just-things-ui the choice lived in a cookie; carry it over once, before themeScript reads it.
@@ -44,13 +53,46 @@ export const Route = createRootRoute({
         content: THEME_COLORS.dark,
         media: "(prefers-color-scheme: dark)",
       },
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "en_US" },
+      { property: "og:url", content: `${SITE_URL}/` },
+      { property: "og:title", content: SITE_TITLE },
+      { property: "og:description", content: SITE_DESCRIPTION },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: OG_IMAGE_ALT },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: SITE_TITLE },
+      { name: "twitter:description", content: SITE_DESCRIPTION },
+      { name: "twitter:image", content: OG_IMAGE },
+      { name: "twitter:image:alt", content: OG_IMAGE_ALT },
       {
-        title: "Just an Invoicing Generator",
-      },
-      {
-        name: "description",
-        content:
-          "Create quotations and invoices and print them to PDF. Everything is saved only in your browser.",
+        "script:ld+json": {
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: SITE_NAME,
+          alternateName: SITE_TITLE,
+          url: `${SITE_URL}/`,
+          description: SITE_DESCRIPTION,
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Any (web browser)",
+          browserRequirements: "Requires JavaScript",
+          isAccessibleForFree: true,
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          image: OG_IMAGE,
+          featureList: [
+            "Quotations with deposits and second payments",
+            "Invoices with discounts",
+            "MYR and USD amounts",
+            "A4 print and Save as PDF",
+            "Documents saved only in the browser",
+            "Browser agent API and WebMCP tools",
+          ],
+        },
       },
     ],
     links: [
