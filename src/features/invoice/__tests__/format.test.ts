@@ -47,6 +47,10 @@ describe("numberToWords with a currency", () => {
     [0, "USD", "Zero Dollars Only"],
     [19.999, "RM", "Twenty Ringgit Only"],
     [7, "SGD", "Seven SGD Only"],
+    [100.175, "RM", "One Hundred Ringgit And Seventeen Sen Only"],
+    [-0.001, "RM", "Zero Ringgit Only"],
+    [-12.5, "RM", "Minus Twelve Ringgit And Fifty Sen Only"],
+    [1_000_000_000, "RM", "Number too large"],
   ])("spells %p %s", (amount, currency, words) => {
     expect(numberToWords(amount, currency)).toBe(words);
   });

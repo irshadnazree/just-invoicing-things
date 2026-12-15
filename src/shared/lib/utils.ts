@@ -26,6 +26,11 @@ export function formatDecimal(amount: number, decimals = 2) {
   return amount.toFixed(decimals);
 }
 
+/** Rounds to cents exactly as `formatDecimal` prints them, so figures, words and API totals agree. */
+export function roundToCents(amount: number) {
+  return Number(amount.toFixed(2));
+}
+
 type PricedItem = {
   quantity: number;
   rate: number;

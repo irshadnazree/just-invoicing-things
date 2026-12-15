@@ -1,3 +1,5 @@
+import { roundToCents } from "@/shared/lib/utils";
+
 const ONES = [
   "",
   "One",
@@ -70,13 +72,18 @@ const CURRENCY_UNITS = new Map([
 /**
  * Spells a whole amount in English words. With a currency it spells the cents as well and
  * reads like a cheque, e.g. "Ten Ringgit And Fifty Sen Only"; without one it drops the cents.
+ * Cents are rounded the way the printed figure is (`roundToCents`), so the two always agree.
  */
 export function numberToWords(amount: number, currency?: string): string {
-  const sign = amount < 0 ? "Minus " : "";
-  const totalCents = Math.round(Math.abs(amount) * 100);
+  const totalCents = Math.round(Math.abs(roundToCents(amount)) * 100);
   const whole = currency
     ? Math.floor(totalCents / 100)
     : Math.floor(Math.abs(amount));
+  if (whole >= 1_000_000_000) {
+    return "Number too large";
+  }
+  const cents = currency ? totalCents % 100 : 0;
+  const sign = amount < 0 && (whole > 0 || cents > 0) ? "Minus " : "";
   const words = `${sign}${whole === 0 ? "Zero" : convert(whole)}`;
 
   if (!currency) {
@@ -87,7 +94,6 @@ export function numberToWords(amount: number, currency?: string): string {
     major: currency,
     minor: "Cents",
   };
-  const cents = totalCents % 100;
   const centsWords = cents === 0 ? "" : ` And ${convert(cents)} ${units.minor}`;
   return `${words} ${units.major}${centsWords} Only`;
 }
