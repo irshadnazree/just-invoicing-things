@@ -1,10 +1,10 @@
 # Just an Invoicing Generator
 
-A modern, full-featured quotation generator built with TanStack Start, React, and TypeScript. Create, manage, preview, and print professional quotations with ease.
+A quotation and invoice generator built with TanStack Start, React, and TypeScript. Create, manage, preview, and print professional quotations and invoices; everything is saved in your browser.
 
 ## Features
 
-- **Quotation Management**: Create, edit, duplicate, and delete quotations
+- **Quotation & Invoice Management**: Create, edit, duplicate, and delete quotations and invoices
 - **Rich Form Builder**: Dynamic line items with details, quantities, rates, and multi-currency support
 - **Payment Options**: Support for deposit payments, recurring payments, and second payment options
 - **Preview & Print**: Professional preview with optimized print styling for A4 format
@@ -26,7 +26,7 @@ Agents should not fill in the forms. Every page exposes `window.justInvoicingThi
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
 - **Icons**: [Phosphor Icons](https://phosphoricons.com/)
 - **Deployment**: Cloudflare Workers
-- **Linting/Formatting**: Biome
+- **Linting/Formatting**: Oxlint and oxfmt
 
 ## Getting Started
 
@@ -103,7 +103,7 @@ src/
 2. Fill in the quotation details:
    - Company information (from/to)
    - Project title
-   - Payment type (Deposit payment or Recurring payment)
+   - Payment type (One-time payment or Recurring payment)
    - Bank account details
    - Line items with quantities and rates
    - Terms and conditions
@@ -112,7 +112,7 @@ src/
 
 ### Managing Quotations
 
-- **View History**: Navigate to `/history` to see all saved quotations
+- **View History**: Navigate to `/quotation` (or `/invoice`) to see all saved documents
 - **Search**: Use the search bar to filter quotations by project title, client, or quotation ID
 - **Edit**: Click the edit icon on any quotation in the history
 - **Duplicate**: Click the copy icon to create a duplicate quotation
