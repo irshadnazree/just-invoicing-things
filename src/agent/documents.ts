@@ -24,7 +24,7 @@ import {
 } from "@/features/quotation/storage";
 import { initialFormData as initialQuotation } from "@/features/quotation/store";
 import type { QuotationFormData } from "@/features/quotation/types";
-import { calculateInvoiceTotal } from "@/shared/lib/utils";
+import { calculateInvoiceTotal, roundToCents } from "@/shared/lib/utils";
 
 export type DocumentKind = "invoice" | "quotation";
 
@@ -41,9 +41,16 @@ export const STORAGE_LIMIT = 100;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-const currency = z
-  .enum(["RM", "MYR", "USD"])
-  .transform((value) => (value === "MYR" ? "RM" : value));
+const exportedBlankAsMissing = (value: unknown) =>
+  value === "" ? undefined : value;
+
+const currency = z.preprocess(
+  exportedBlankAsMissing,
+  z
+    .enum(["RM", "MYR", "USD"])
+    .transform((value) => (value === "MYR" ? "RM" : value))
+    .optional()
+);
 
 const company = z
   .union([z.string(), z.object({ company: z.string() }).strict()])
@@ -54,7 +61,12 @@ const company = z
 const date = z
   .string()
   .regex(DATE_PATTERN, "Use a YYYY-MM-DD date")
-  .refine((value) => !Number.isNaN(Date.parse(value)), "Not a real date");
+  .refine(
+    (value) =>
+      !Number.isNaN(Date.parse(value)) &&
+      new Date(value).toISOString().slice(0, 10) === value,
+    "Not a real date"
+  );
 
 const amount = z.number().finite();
 const percent = z.number().finite().min(0).max(100);
@@ -72,7 +84,7 @@ const invoiceItem = z
     code: z.string().default(""),
     quantity: amount.min(0).default(1),
     rate: amount,
-    currency: currency.optional(),
+    currency,
     amount: amount.optional(),
   })
   .strict();
@@ -85,7 +97,7 @@ const invoiceInput = z
     invoiceFrom: company.optional(),
     invoiceTo: company.optional(),
     bankAccount: z.string().optional(),
-    currency: currency.optional(),
+    currency,
     reductionAmount: amount.min(0).optional(),
     items: z.array(invoiceItem).optional(),
   })
@@ -97,7 +109,7 @@ const quotationItem = z
     details: z.array(z.string()).default([]),
     quantity: amount.min(0).default(1),
     rate: amount,
-    currency: currency.optional(),
+    currency,
     amount: amount.optional(),
   })
   .strict();
@@ -110,9 +122,12 @@ const quotationInput = z
     quotationFrom: company.optional(),
     quotationFor: company.optional(),
     projectTitle: z.string().optional(),
-    paymentType: z.enum(PAYMENT_TYPES).optional(),
+    paymentType: z.preprocess(
+      exportedBlankAsMissing,
+      z.enum(PAYMENT_TYPES).optional()
+    ),
     bankAccount: z.string().optional(),
-    currency: currency.optional(),
+    currency,
     items: z.array(quotationItem).optional(),
     depositPercent: percent.optional(),
     hasSecondPayment: z.boolean().optional(),
@@ -139,7 +154,7 @@ function parse<T extends z.ZodType>(
   throw new Error(`Invalid ${label}. ${problems}`);
 }
 
-const round = (value: number) => Math.round(value * 100) / 100;
+const round = roundToCents;
 
 function roundAll(values: Record<string, number>) {
   return Object.fromEntries(
@@ -159,8 +174,15 @@ function applyInvoice(
     items,
     ...fields
   } = parse(invoiceInput, raw, label);
-  const next = { ...base, ...fields };
+  const next = {
+    ...base,
+    ...fields,
+    currency: fields.currency ?? base.currency,
+  };
   const docCurrency = next.currency || "RM";
+  if (!items && !fields.currency) {
+    return { ...next, currency: docCurrency };
+  }
   const nextItems = items
     ? items.map(({ amount: _amount, ...item }) => item)
     : base.items;
@@ -183,7 +205,12 @@ function applyQuotation(
     items,
     ...fields
   } = parse(quotationInput, raw, label);
-  const next = { ...base, ...fields };
+  const next = {
+    ...base,
+    ...fields,
+    currency: fields.currency ?? base.currency,
+    paymentType: fields.paymentType ?? base.paymentType,
+  };
   const docCurrency = next.currency || "RM";
   const nextItems = items
     ? items.map(({ amount: _amount, ...item }) => ({
@@ -193,7 +220,8 @@ function applyQuotation(
     : base.items.map((item) =>
         fields.currency ? { ...item, currency: docCurrency } : item
       );
-  const deposit = next.depositPercent;
+  const deposit =
+    next.paymentType === "Recurring payment" ? 0 : next.depositPercent;
   const second = next.hasSecondPayment ? next.secondPaymentPercent : 0;
   if (deposit + second > 100) {
     throw new Error(

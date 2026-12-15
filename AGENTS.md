@@ -4,7 +4,7 @@
 
 Create, read and update quotations and invoices through the page API instead of filling in the editor. Full reference: [`public/llms.txt`](public/llms.txt) (served at `https://finance.ruxera.com/llms.txt`).
 
-- Every page installs `window.justInvoicingThings` (`list`, `get`, `createInvoice`, `createQuotation`, `update`, `open`, `help`) and registers the WebMCP tools `list_documents`, `get_document` (both read-only), `create_invoice`, `create_quotation`, `update_document` and `open_document` on `document.modelContext` (or the legacy `navigator.modelContext`).
+- Every page installs `window.justInvoicingThings` (`list`, `get`, `createInvoice`, `createQuotation`, `update`, `open`, `help`, `version`) and registers the WebMCP tools `list_documents`, `get_document` (both read-only), `create_invoice`, `create_quotation`, `update_document` and `open_document` on `document.modelContext` (or the legacy `navigator.modelContext`).
 - Input is validated with zod before anything is saved; unknown fields are rejected. Numbers (`INV-YYYY-NNN`, `QUO-YYYY-NNN`) and dates are generated when omitted, exactly as the editor does.
 - Documents live only in localStorage, 100 per list (creating a 101st drops the oldest-created).
 - To make a PDF, call `open(kind, id, "preview")` and print the page (`window.print()`, or CDP `Page.printToPDF` headlessly). The preview routes render whatever the store holds, so loading `/invoice/preview` directly shows nothing.

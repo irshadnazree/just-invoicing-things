@@ -54,8 +54,8 @@ describe("createInvoice", () => {
     expect(result.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(result.to).toBe("Client Sdn Bhd");
     expect(result.currency).toBe("RM");
-    expect(result.subtotal).toBe(3050);
-    expect(result.total).toBe(2950);
+    expect(result.subtotal).toBe(3049.99);
+    expect(result.total).toBe(2949.99);
     expect(result.opened).toBe("none");
     expect(result.document.items[1]).toEqual({
       name: "Hosting",
@@ -161,6 +161,35 @@ describe("createQuotation", () => {
       )
     ).toMatch(/must not exceed 100/);
   });
+
+  it("leaves the unused deposit out of the 100% check for recurring payments", async () => {
+    const result = await addQuotation({
+      projectTitle: "Retainer",
+      paymentType: "Recurring payment",
+      depositPercent: 80,
+      hasSecondPayment: true,
+      secondPaymentPercent: 50,
+    });
+    expect(result.document.secondPaymentPercent).toBe(50);
+  });
+
+  it("reads blank choices from an exported editor file as unset", async () => {
+    const result = await addQuotation({
+      projectTitle: "Exported",
+      currency: "",
+      paymentType: "",
+    });
+    expect(result.document.currency).toBe("RM");
+    expect(result.document.paymentType).toBe("One-time payment");
+  });
+
+  it("rejects dates that roll over into the next month", async () => {
+    expect(
+      await rejectionOf(
+        addQuotation({ projectTitle: "X", quotationDate: "2026-02-30" })
+      )
+    ).toMatch(/Not a real date/);
+  });
 });
 
 describe("update and lookup", () => {
@@ -186,6 +215,27 @@ describe("update and lookup", () => {
       },
     ]);
     expect(updated.document.createdAt).toBe(created.document.createdAt);
+  });
+
+  it("keeps item currencies when a patch touches neither items nor currency", async () => {
+    const created = await addInvoice({
+      invoiceTo: "Client",
+      items: [{ name: "A", rate: 10 }],
+    });
+    useInvoiceStore.getState().loadInvoice(created.id);
+    useInvoiceStore.getState().updateItem(0, "currency", "USD");
+    useInvoiceStore.getState().saveInvoice();
+
+    const updated = await update("invoice", created.id, { bankAccount: "1" });
+    expect(updated.document.items[0].currency).toBe("USD");
+  });
+
+  it("never reuses a number after an older document is edited", async () => {
+    const first = await addInvoice({ invoiceTo: "A" });
+    await addInvoice({ invoiceTo: "B" });
+    await update("invoice", first.number, { bankAccount: "x" });
+    const third = await addInvoice({ invoiceTo: "C" });
+    expect(third.number).toBe(`INV-${year}-003`);
   });
 
   it("refreshes an editor that has the document open", async () => {

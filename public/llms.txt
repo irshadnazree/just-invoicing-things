@@ -1,11 +1,10 @@
 # just invoicing things
 
-> Free, open-source quotation and invoice generator that runs in the browser. Documents are saved only in the browser's localStorage (nothing is uploaded), and PDFs come from the browser's own print dialog.
+> Free quotation and invoice generator that runs in the browser. Documents are saved only in the browser's localStorage (nothing is uploaded), and PDFs come from the browser's own print dialog.
 
 Live app: https://finance.ruxera.com/
 Quotations: https://finance.ruxera.com/quotation
 Invoices: https://finance.ruxera.com/invoice
-Source code & repository agent guide: https://github.com/irshadnazree/just-invoicing-things
 
 ## Use with a browser agent (recommended, no form filling)
 
@@ -43,7 +42,7 @@ Registered on every page through `document.modelContext` (falling back to the le
 
 ## Input shapes
 
-Dates are `YYYY-MM-DD` and default to today. A company is a string or `{ company: "..." }`. Currency is `"RM"` (Malaysian ringgit, also accepted as `"MYR"`) or `"USD"`, default `"RM"`. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored).
+Dates are `YYYY-MM-DD`, must be real calendar dates (`2026-02-30` is rejected) and default to today. A missing number continues from the highest `INV-YYYY-NNN` / `QUO-YYYY-NNN` already used this year. A company is a string or `{ company: "..." }`. Currency is `"RM"` (Malaysian ringgit, also accepted as `"MYR"`) or `"USD"`, default `"RM"`. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored, and a blank `""` currency or payment type counts as unset).
 
 Invoice (needs `invoiceTo` or at least one item):
 
@@ -71,18 +70,18 @@ Quotation (needs `projectTitle`):
   quotationFrom: "My Studio",
   quotationFor: "Client Sdn Bhd",
   projectTitle: "Website revamp",
-  paymentType: "One-time payment",   // or "Recurring payment" (no deposit)
+  paymentType: "One-time payment",   // or "Recurring payment" (no deposit; depositPercent is ignored)
   bankAccount: "Maybank 1234567890",
   currency: "RM",                    // default for items without their own currency
   depositPercent: 50,                // 0-100
   hasSecondPayment: false,
-  secondPaymentPercent: 0,           // 0-100; deposit + second payment must not exceed 100
+  secondPaymentPercent: 0,           // 0-100; deposit (if any) + second payment must not exceed 100
   terms: ["Valid for 30 days"],
   items: [{ name: "Build", details: [], quantity: 1, rate: 8000, currency: "USD" }]
 }
 ```
 
-Quotation items may mix currencies; totals, deposits, second payments and final payments are returned per currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`). Invoice results carry `subtotal`, `reduction` and `total`. Amounts are rounded to 2 decimals.
+Quotation items may mix currencies; totals, deposits, second payments and final payments are returned per currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`). Invoice results carry `subtotal`, `reduction` and `total`. Amounts are rounded to 2 decimals the same way the printed document shows them.
 
 ## Storage
 

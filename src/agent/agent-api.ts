@@ -1,4 +1,6 @@
+import { findInvoiceById } from "@/features/invoice/storage";
 import { useInvoiceStore } from "@/features/invoice/store";
+import { findQuotationById } from "@/features/quotation/storage";
 import { useQuotationStore } from "@/features/quotation/store";
 
 import {
@@ -39,12 +41,12 @@ READ
 WRITE (returns the saved document's summary and totals)
   justInvoicingThings.createInvoice({
     invoiceTo: "Client Sdn Bhd", invoiceFrom: "My Studio", invoiceDate: "2026-12-15",
-    invoiceId?: "INV-2026-007", currency: "RM" | "USD", bankAccount?: "...", reductionAmount?: 0,
+    invoiceId?: "INV-2026-007", currency: "RM" | "MYR" | "USD", bankAccount?: "...", reductionAmount?: 0,
     items: [{ name: "Design", details: ["Landing page"], code?: "D1", quantity: 1, rate: 2500 }]
   }, { open: "none" | "edit" | "preview" })
   justInvoicingThings.createQuotation({
     projectTitle: "Website revamp", quotationFor: "Client", quotationFrom: "My Studio",
-    paymentType: "One-time payment" | "Recurring payment", currency: "RM" | "USD",
+    paymentType: "One-time payment" | "Recurring payment" (no deposit), currency: "RM" | "MYR" | "USD",
     depositPercent: 50, hasSecondPayment: false, secondPaymentPercent: 0,
     items: [{ name: "Build", details: [], quantity: 1, rate: 8000, currency?: "USD" }],
     terms: ["Valid for 30 days"]
@@ -52,7 +54,7 @@ WRITE (returns the saved document's summary and totals)
   justInvoicingThings.update(kind, idOrNumber, patch, { open })   items/terms in a patch replace the whole list
   justInvoicingThings.open(kind, idOrNumber, "edit" | "preview")
 
-Missing numbers (INV-YYYY-NNN, QUO-YYYY-NNN) and dates (today) are generated like in the editor.
+Missing numbers continue from the highest INV-YYYY-NNN / QUO-YYYY-NNN used this year; dates default to today.
 Companies may be a string or { company }. An exported JSON file from the editor is valid input.
 Each list holds ${STORAGE_LIMIT} documents; creating one more drops the oldest-created. Updates keep their place.
 To make a PDF, open the preview and print it (window.print(), or CDP Page.printToPDF headlessly).
@@ -78,6 +80,17 @@ function parseView(view: unknown, fallback: OpenView): OpenView {
   throw new Error('open must be "edit", "preview" or "none".');
 }
 
+function hasUnsavedChanges<T extends { id: string; updatedAt: string }>(
+  draft: T,
+  stored: T | null
+) {
+  return (
+    draft.id !== "" &&
+    JSON.stringify({ ...draft, updatedAt: "" }) !==
+      JSON.stringify(stored && { ...stored, updatedAt: "" })
+  );
+}
+
 /** Show a saved document in the editor or the print preview. */
 export async function open(kind: unknown, ref: unknown, view?: unknown) {
   const docKind = assertKind(kind);
@@ -90,7 +103,11 @@ export async function open(kind: unknown, ref: unknown, view?: unknown) {
   if (docKind === "invoice") {
     if (target === "preview") {
       const store = useInvoiceStore.getState();
-      store.saveInvoice();
+      if (
+        hasUnsavedChanges(store.formData, findInvoiceById(store.formData.id))
+      ) {
+        store.saveInvoice();
+      }
       store.loadInvoice(id);
       await go({ to: "/invoice/preview" });
     } else {
@@ -98,7 +115,11 @@ export async function open(kind: unknown, ref: unknown, view?: unknown) {
     }
   } else if (target === "preview") {
     const store = useQuotationStore.getState();
-    store.saveQuotation();
+    if (
+      hasUnsavedChanges(store.formData, findQuotationById(store.formData.id))
+    ) {
+      store.saveQuotation();
+    }
     store.loadQuotation(id);
     await go({ to: "/quotation/preview" });
   } else {
@@ -172,6 +193,7 @@ const COMPANY_SCHEMA = {
       type: "object",
       properties: { company: { type: "string" } },
       required: ["company"],
+      additionalProperties: false,
     },
   ],
 };
@@ -211,6 +233,7 @@ const DETAILS_SCHEMA = {
 const INVOICE_PROPERTIES = {
   invoiceId: {
     type: "string",
+    minLength: 1,
     description: "Invoice number; the next INV-YYYY-NNN when omitted",
   },
   invoiceDate: DATE_SCHEMA,
@@ -235,6 +258,7 @@ const INVOICE_PROPERTIES = {
         rate: { type: "number", description: "Unit price" },
       },
       required: ["name", "rate"],
+      additionalProperties: false,
     },
   },
 };
@@ -242,6 +266,7 @@ const INVOICE_PROPERTIES = {
 const QUOTATION_PROPERTIES = {
   quotationId: {
     type: "string",
+    minLength: 1,
     description: "Quotation number; the next QUO-YYYY-NNN when omitted",
   },
   quotationDate: DATE_SCHEMA,
@@ -255,9 +280,19 @@ const QUOTATION_PROPERTIES = {
   },
   bankAccount: { type: "string" },
   currency: CURRENCY_SCHEMA,
-  depositPercent: { type: "number", minimum: 0, maximum: 100 },
+  depositPercent: {
+    type: "number",
+    minimum: 0,
+    maximum: 100,
+    description: "Ignored for recurring payments",
+  },
   hasSecondPayment: { type: "boolean" },
-  secondPaymentPercent: { type: "number", minimum: 0, maximum: 100 },
+  secondPaymentPercent: {
+    type: "number",
+    minimum: 0,
+    maximum: 100,
+    description: "Deposit (if any) + second payment must not exceed 100",
+  },
   terms: { type: "array", items: { type: "string" } },
   items: {
     type: "array",
@@ -274,6 +309,7 @@ const QUOTATION_PROPERTIES = {
         },
       },
       required: ["name", "rate"],
+      additionalProperties: false,
     },
   },
 };
@@ -317,6 +353,7 @@ export const WEBMCP_TOOLS: ReadonlyArray<WebMcpTool> = [
     inputSchema: {
       type: "object",
       properties: { ...INVOICE_PROPERTIES, open: OPEN_SCHEMA },
+      additionalProperties: false,
     },
     annotations: { readOnlyHint: false },
     execute: async (input) =>
@@ -329,6 +366,7 @@ export const WEBMCP_TOOLS: ReadonlyArray<WebMcpTool> = [
       type: "object",
       properties: { ...QUOTATION_PROPERTIES, open: OPEN_SCHEMA },
       required: ["projectTitle"],
+      additionalProperties: false,
     },
     annotations: { readOnlyHint: false },
     execute: async (input) =>
