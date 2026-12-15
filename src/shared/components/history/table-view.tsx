@@ -137,7 +137,12 @@ export default function TableView<TItem extends { id: string }, TStoredItem>({
             const isSelected = selectedItems.has(item.id);
 
             return (
-              <TableRow interactive key={item.id} selected={isSelected}>
+              <TableRow
+                className="group"
+                interactive
+                key={item.id}
+                selected={isSelected}
+              >
                 <TableCell>
                   <Checkbox
                     aria-label={`Select ${itemLabel}`}
@@ -162,7 +167,13 @@ export default function TableView<TItem extends { id: string }, TStoredItem>({
                 ))}
 
                 <TableCell align="end">
-                  <div className="flex justify-end gap-1">
+                  <div
+                    className={cn(
+                      "flex justify-end gap-1",
+                      !isSelected &&
+                        "transition-opacity pointer-hover:opacity-0 pointer-hover:group-hover:opacity-100 pointer-hover:group-focus-within:opacity-100"
+                    )}
+                  >
                     <Button
                       aria-label={`Edit ${itemLabel}`}
                       disabled={rowActionsDisabled}
