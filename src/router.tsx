@@ -1,5 +1,7 @@
 import { createRouter } from "@tanstack/react-router";
 
+import { NotFoundPage } from "@/components/shared/not-found-page";
+
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -7,6 +9,7 @@ export const getRouter = () => {
     routeTree,
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    defaultNotFoundComponent: NotFoundPage,
   });
 
   return router;
