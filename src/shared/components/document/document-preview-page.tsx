@@ -1,5 +1,10 @@
-import { Button, EmptyState, Surface } from "@irshadnazree/just-things-ui";
-import { ArrowUUpLeftIcon, PrinterIcon } from "@phosphor-icons/react";
+import {
+  ArrowUUpLeftIcon,
+  Button,
+  EmptyState,
+  PrinterIcon,
+  Surface,
+} from "@irshadnazree/just-things-ui";
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/shared/components/page-header";
@@ -41,7 +46,7 @@ export function DocumentPreviewPage({
         actions={
           hasDocument && (
             <Button onClick={onPrint} variant="primary">
-              <PrinterIcon size={16} weight="bold" />
+              <PrinterIcon size={16} />
               Print / PDF
             </Button>
           )
@@ -54,7 +59,7 @@ export function DocumentPreviewPage({
             onClick={onBack}
             variant="ghost"
           >
-            <ArrowUUpLeftIcon size={16} weight="bold" />
+            <ArrowUUpLeftIcon size={16} />
           </Button>
         }
         title={title}

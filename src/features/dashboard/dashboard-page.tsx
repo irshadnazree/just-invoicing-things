@@ -1,10 +1,12 @@
-import { Button, EmptyState, Surface } from "@irshadnazree/just-things-ui";
 import {
+  Button,
+  EmptyState,
   FileTextIcon,
   PlusIcon,
   ReceiptIcon,
+  Surface,
   WarningCircleIcon,
-} from "@phosphor-icons/react";
+} from "@irshadnazree/just-things-ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -138,11 +140,11 @@ export function DashboardPage({
   const newDocumentActions = (
     <>
       <Button onClick={handleNewQuotation}>
-        <FileTextIcon size={16} weight="duotone" />
+        <FileTextIcon size={16} />
         New quotation
       </Button>
       <Button onClick={handleNewInvoice} variant="primary">
-        <ReceiptIcon size={16} weight="duotone" />
+        <ReceiptIcon size={16} />
         New invoice
       </Button>
     </>
@@ -162,11 +164,9 @@ export function DashboardPage({
             }
             description={error}
             icon={
-              <WarningCircleIcon
-                className="text-bad"
-                size={40}
-                weight="duotone"
-              />
+              <span className="text-bad">
+                <WarningCircleIcon size={40} />
+              </span>
             }
             title="Unable to load the dashboard"
           />
@@ -178,7 +178,7 @@ export function DashboardPage({
           <EmptyState
             actions={newDocumentActions}
             description="Create your first invoice or quotation to get started."
-            icon={<PlusIcon size={40} weight="duotone" />}
+            icon={<PlusIcon size={40} />}
             title="Welcome"
           />
         </Surface>
@@ -190,14 +190,14 @@ export function DashboardPage({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <StatsCard
               count={invoiceCount}
-              icon={<ReceiptIcon size={24} weight="duotone" />}
+              icon={<ReceiptIcon size={24} />}
               isLoading={isLoading}
               label="Invoices"
               onClick={handleViewInvoices}
             />
             <StatsCard
               count={quotationCount}
-              icon={<FileTextIcon size={24} weight="duotone" />}
+              icon={<FileTextIcon size={24} />}
               isLoading={isLoading}
               label="Quotations"
               onClick={handleViewQuotations}

@@ -1,5 +1,9 @@
-import { Button, EmptyState, Surface } from "@irshadnazree/just-things-ui";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import {
+  Button,
+  EmptyState,
+  MagnifyingGlassIcon,
+  Surface,
+} from "@irshadnazree/just-things-ui";
 
 export default function NoResultSection({
   title,
@@ -15,7 +19,7 @@ export default function NoResultSection({
           <Button onClick={() => setSearchTerm("")}>Clear search</Button>
         }
         description="Try different search terms."
-        icon={<MagnifyingGlassIcon size={40} weight="duotone" />}
+        icon={<MagnifyingGlassIcon size={40} />}
         title={`No ${title} found`}
       />
     </Surface>

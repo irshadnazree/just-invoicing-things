@@ -1,10 +1,12 @@
-import { Button, ConfirmDialog, useToast } from "@irshadnazree/just-things-ui";
 import {
   ArrowUUpLeftIcon,
+  Button,
+  ConfirmDialog,
   DownloadIcon,
   EyeIcon,
   UploadIcon,
-} from "@phosphor-icons/react";
+  useToast,
+} from "@irshadnazree/just-things-ui";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
@@ -166,7 +168,7 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
               onClick={() => fileInputRef.current?.click()}
               title="Import JSON"
             >
-              <UploadIcon size={16} weight="bold" />
+              <UploadIcon size={16} />
             </Button>
             <input
               accept="application/json,.json"
@@ -182,14 +184,14 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
               onClick={handleExportJSON}
               title="Export JSON"
             >
-              <DownloadIcon size={16} weight="bold" />
+              <DownloadIcon size={16} />
             </Button>
             {formData.id && formData.id !== "" && (
               <Button
                 onClick={() => void router.navigate({ to: "/invoice/preview" })}
                 variant="primary"
               >
-                <EyeIcon size={16} weight="bold" />
+                <EyeIcon size={16} />
                 Preview
               </Button>
             )}
@@ -202,7 +204,7 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
             onClick={() => void router.navigate({ to: "/invoice" })}
             variant="ghost"
           >
-            <ArrowUUpLeftIcon size={16} weight="bold" />
+            <ArrowUUpLeftIcon size={16} />
           </Button>
         }
         status={<SaveStatus saving={isSaving} />}

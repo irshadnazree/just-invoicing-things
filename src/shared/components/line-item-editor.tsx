@@ -1,12 +1,14 @@
 import {
   Button,
+  CopyIcon,
   Field,
   Input,
   NumberField,
+  PlusIcon,
   Select,
   Surface,
+  TrashIcon,
 } from "@irshadnazree/just-things-ui";
-import { CopyIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
 import { SectionHeading } from "@/shared/components/page-header";
 import { formatCurrency } from "@/shared/lib/utils";
@@ -69,7 +71,7 @@ export function LineItemEditor({
         action={
           items.length > 0 && (
             <Button onClick={() => addItem()} size="sm" variant="link">
-              <PlusIcon size={14} weight="bold" />
+              <PlusIcon size={14} />
               Add item
             </Button>
           )
@@ -84,7 +86,7 @@ export function LineItemEditor({
             variant="dashed"
           >
             <Button onClick={() => addItem()} size="sm">
-              <PlusIcon size={14} weight="bold" />
+              <PlusIcon size={14} />
               Add a line item
             </Button>
           </Surface>
@@ -208,7 +210,7 @@ export function LineItemEditor({
                     size="sm"
                     variant="link"
                   >
-                    <PlusIcon size={14} weight="bold" />
+                    <PlusIcon size={14} />
                     Add detail
                   </Button>
                 </div>

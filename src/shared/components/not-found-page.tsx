@@ -1,5 +1,9 @@
-import { Button, EmptyState, Surface } from "@irshadnazree/just-things-ui";
-import { FileXIcon } from "@phosphor-icons/react";
+import {
+  Button,
+  EmptyState,
+  MagnifyingGlassIcon,
+  Surface,
+} from "@irshadnazree/just-things-ui";
 import { Link, useLocation } from "@tanstack/react-router";
 
 /** Shown for any path that is not a known route (the router's `defaultNotFoundComponent`). */
@@ -31,7 +35,7 @@ export function NotFoundPage() {
               Or open your invoices
             </Link>
           }
-          icon={<FileXIcon size={44} />}
+          icon={<MagnifyingGlassIcon size={44} />}
           title="Page not found"
           titleAs="h1"
         />

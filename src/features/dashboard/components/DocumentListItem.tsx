@@ -1,5 +1,10 @@
-import { Loader, Surface, Tag } from "@irshadnazree/just-things-ui";
-import { FileTextIcon, ReceiptIcon } from "@phosphor-icons/react";
+import {
+  FileTextIcon,
+  Loader,
+  ReceiptIcon,
+  Surface,
+  Tag,
+} from "@irshadnazree/just-things-ui";
 import { useNavigate } from "@tanstack/react-router";
 
 import { formatCurrency } from "@/shared/lib/utils";
@@ -117,7 +122,7 @@ export function DocumentListItem({
         aria-hidden="true"
         className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-text"
       >
-        <Icon size={18} weight="duotone" />
+        <Icon size={18} />
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1 text-left">

@@ -24,7 +24,7 @@ Agents should not fill in the forms. Every page exposes `window.justInvoicingThi
 - **Routing**: [TanStack Router](https://tanstack.com/router) (file-based routing)
 - **State Management**: [Zustand](https://zustand-demo.pmnd.rs/)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Icons**: [Phosphor Icons](https://phosphoricons.com/)
+- **Icons**: [Phosphor](https://phosphoricons.com/) bold icons from `@irshadnazree/just-things-ui`
 - **Deployment**: Cloudflare Workers
 - **Linting/Formatting**: Oxlint and oxfmt
 

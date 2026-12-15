@@ -1,5 +1,10 @@
-import { Button, EmptyState, Surface } from "@irshadnazree/just-things-ui";
-import { FileTextIcon, PlusIcon } from "@phosphor-icons/react";
+import {
+  Button,
+  EmptyState,
+  FileTextIcon,
+  PlusIcon,
+  Surface,
+} from "@irshadnazree/just-things-ui";
 
 type EmptyListViewProps = {
   title: string;
@@ -17,12 +22,12 @@ export default function EmptyListView({
       <EmptyState
         actions={
           <Button onClick={handleCreate} variant="primary">
-            <PlusIcon size={16} weight="bold" />
+            <PlusIcon size={16} />
             Create {itemLabel}
           </Button>
         }
         description={`Create your first ${itemLabel} to get started.`}
-        icon={<FileTextIcon size={40} weight="duotone" />}
+        icon={<FileTextIcon size={40} />}
         title={`No ${title} yet`}
       />
     </Surface>

@@ -2,9 +2,10 @@ import {
   Button,
   ConfirmDialog,
   Input,
+  ReceiptIcon,
   Spinner,
+  TrashIcon,
 } from "@irshadnazree/just-things-ui";
-import { ReceiptIcon, TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
@@ -239,7 +240,7 @@ export function InvoiceListPage() {
             />
             {invoices.length > 0 && (
               <Button onClick={handleCreateInvoice} variant="primary">
-                <ReceiptIcon size={16} weight="bold" />
+                <ReceiptIcon size={16} />
                 New invoice
               </Button>
             )}

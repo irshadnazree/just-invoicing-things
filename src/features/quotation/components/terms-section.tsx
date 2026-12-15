@@ -1,5 +1,11 @@
-import { Button, Surface, Textarea } from "@irshadnazree/just-things-ui";
-import { CopyIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import {
+  Button,
+  CopyIcon,
+  PlusIcon,
+  Surface,
+  Textarea,
+  TrashIcon,
+} from "@irshadnazree/just-things-ui";
 
 import {
   useAddTerm,
@@ -23,7 +29,7 @@ export default function TermsSection() {
         action={
           terms.length > 0 && (
             <Button onClick={() => addTerm()} size="sm" variant="link">
-              <PlusIcon size={14} weight="bold" />
+              <PlusIcon size={14} />
               Add term
             </Button>
           )
@@ -38,7 +44,7 @@ export default function TermsSection() {
             variant="dashed"
           >
             <Button onClick={() => addTerm()} size="sm">
-              <PlusIcon size={14} weight="bold" />
+              <PlusIcon size={14} />
               Add a term
             </Button>
           </Surface>

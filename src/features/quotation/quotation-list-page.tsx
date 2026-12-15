@@ -1,10 +1,11 @@
 import {
   Button,
   ConfirmDialog,
+  FileTextIcon,
   Input,
   Spinner,
+  TrashIcon,
 } from "@irshadnazree/just-things-ui";
-import { FileTextIcon, TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
@@ -257,7 +258,7 @@ export function QuotationListPage() {
             />
             {quotations.length > 0 && (
               <Button onClick={handleCreateQuotation} variant="primary">
-                <FileTextIcon size={16} weight="bold" />
+                <FileTextIcon size={16} />
                 New quotation
               </Button>
             )}

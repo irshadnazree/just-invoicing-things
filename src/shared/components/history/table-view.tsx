@@ -1,6 +1,8 @@
 import {
   Button,
   Checkbox,
+  CopyIcon,
+  PencilSimpleIcon,
   Surface,
   Table,
   TableBody,
@@ -9,8 +11,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TrashIcon,
 } from "@irshadnazree/just-things-ui";
-import { CopyIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
