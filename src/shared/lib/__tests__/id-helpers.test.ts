@@ -60,13 +60,23 @@ describe("incrementDisplayId", () => {
 describe("getNextDisplayId", () => {
   const fallback = `INV-${year}-001`;
 
-  it("increments the most recently updated document's number", () => {
+  it("increments the highest number this year, whatever was edited last", () => {
     const docs = [
-      { id: `INV-${year}-003`, updatedAt: "2026-01-01T00:00:00.000Z" },
-      { id: `INV-${year}-007`, updatedAt: "2026-03-01T00:00:00.000Z" },
+      { id: `INV-${year}-003`, updatedAt: "2026-03-01T00:00:00.000Z" },
+      { id: `INV-${year}-007`, updatedAt: "2026-01-01T00:00:00.000Z" },
       { id: `INV-${year}-005`, updatedAt: "2026-02-01T00:00:00.000Z" },
     ];
     expect(getNextDisplayId(docs, byId, fallback)).toBe(`INV-${year}-008`);
+  });
+
+  it("ignores other years and custom numbers", () => {
+    const docs = [
+      { id: `INV-${year - 1}-450`, updatedAt: "2026-03-01T00:00:00.000Z" },
+      { id: "custom-900", updatedAt: "2026-03-01T00:00:00.000Z" },
+      { id: `INV-${year}-002`, updatedAt: "2026-01-01T00:00:00.000Z" },
+    ];
+    expect(getNextDisplayId(docs, byId, fallback)).toBe(`INV-${year}-003`);
+    expect(getNextDisplayId(docs.slice(0, 2), byId, fallback)).toBe(fallback);
   });
 
   it("falls back with no documents or a blank number", () => {

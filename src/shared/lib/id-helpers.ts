@@ -56,28 +56,29 @@ export function incrementDisplayId(
 }
 
 /**
- * Get the next display ID based on the most recent item
- * Finds item with latest updatedAt, extracts ID, and increments it
- * Returns defaultId if no items or pattern doesn't match
+ * Next display ID after the highest TYPE-YEAR-NNN number already used this year, so a number
+ * is never handed out twice however the documents were edited or reordered.
+ * Returns defaultId when no document has a number from this year.
  */
-export function getNextDisplayId<T extends { updatedAt: string }>(
+export function getNextDisplayId<T>(
   items: Array<T>,
   getDisplayId: (item: T) => string,
   defaultId: string
 ): string {
-  if (items.length === 0) {
-    return defaultId;
+  const currentYear = new Date().getFullYear().toString();
+  let highestId = "";
+  let highest = 0;
+
+  for (const item of items) {
+    const match = getDisplayId(item)?.trim().match(DISPLAY_ID_REGEX);
+    if (match && match[2] === currentYear) {
+      const num = Number.parseInt(match[3], 10);
+      if (num > highest) {
+        highest = num;
+        highestId = match[0];
+      }
+    }
   }
 
-  const mostRecent = items.reduce((latest, current) =>
-    new Date(current.updatedAt) > new Date(latest.updatedAt) ? current : latest
-  );
-
-  const currentId = getDisplayId(mostRecent);
-
-  if (!currentId || currentId.trim() === "") {
-    return defaultId;
-  }
-
-  return incrementDisplayId(currentId, defaultId);
+  return highestId ? incrementDisplayId(highestId, defaultId) : defaultId;
 }
