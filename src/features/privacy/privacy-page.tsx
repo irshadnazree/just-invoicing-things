@@ -166,8 +166,8 @@ export function PrivacyPage() {
         <ul className="list-disc">
           <li>Padam mana-mana dokumen dalam aplikasi.</li>
           <li>
-            Kosongkan data laman ini dalam pelayar anda. Ini memadam semua
-            dokumen anda.
+            Kosongkan data laman ini dalam pelayar anda. Tindakan ini akan
+            memadamkan semua dokumen anda.
           </li>
           <li>
             Gunakan tetingkap peribadi. Dokumen anda dipadamkan apabila anda
@@ -196,7 +196,7 @@ export function PrivacyPage() {
         <h3 className="jt-h3">Akses, pembetulan dan cara menghubungi kami</h3>
         <p>
           Anda boleh memohon untuk mengakses atau membetulkan data peribadi yang
-          kami simpan. Dokumen anda kekal pada peranti anda, bukan dengan kami.
+          kami simpan. Dokumen anda disimpan pada peranti anda, bukan oleh kami.
           Untuk pertanyaan atau permohonan, buka isu di <IssuesLink />. Isu
           boleh dilihat oleh umum, jadi jangan masukkan maklumat peribadi di
           situ.
