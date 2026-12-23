@@ -3,7 +3,6 @@ import { describe, expect, it } from "bun:test";
 import {
   generateRandomString,
   getNextDisplayId,
-  incrementCodeFlexible,
   incrementDisplayId,
 } from "../id-helpers";
 
@@ -18,21 +17,6 @@ describe("generateRandomString", () => {
     const value = generateRandomString(24);
     expect(value).toHaveLength(24);
     expect(value).toMatch(/^[A-Za-z0-9]+$/);
-  });
-});
-
-describe("incrementCodeFlexible", () => {
-  it("keeps the prefix and zero padding", () => {
-    expect(incrementCodeFlexible("ITEM-009")).toBe("ITEM-010");
-    expect(incrementCodeFlexible("A1")).toBe("A2");
-  });
-
-  it("grows past the padding width", () => {
-    expect(incrementCodeFlexible("X99")).toBe("X100");
-  });
-
-  it("throws when the code does not end in digits", () => {
-    expect(() => incrementCodeFlexible("ABC")).toThrow(/end with digits/);
   });
 });
 

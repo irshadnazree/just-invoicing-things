@@ -5,6 +5,7 @@ import {
   deleteQuotationsFromStorage,
   findQuotationById,
   generateId,
+  getNextQuotationId,
   isQuotationValid,
   loadQuotationsFromStorage,
   saveQuotationToArray,
@@ -14,10 +15,7 @@ import type {
   QuotationLineItem,
   QuotationStore,
 } from "@/features/quotation/types";
-import {
-  generateRandomString,
-  incrementCodeFlexible,
-} from "@/shared/lib/id-helpers";
+import { generateRandomString } from "@/shared/lib/id-helpers";
 
 export const initialFormData: QuotationFormData = {
   id: "",
@@ -308,19 +306,16 @@ export const useQuotationStore = create<QuotationStore>((set, get) => ({
       const duplicatedQuotation = {
         ...quotation,
         id: generateRandomString(10),
-        quotationId: incrementCodeFlexible(quotation.quotationId),
+        quotationId: getNextQuotationId(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
 
-      try {
-        saveQuotationToArray(duplicatedQuotation);
-        set({ formData: duplicatedQuotation });
-        return duplicatedQuotation.id;
-      } catch (error) {
-        console.error("Failed to duplicate quotation:", error);
-        throw new Error("Failed to duplicate quotation", { cause: error });
+      if (!saveQuotationToArray(duplicatedQuotation)) {
+        return null;
       }
+      set({ formData: duplicatedQuotation });
+      return duplicatedQuotation.id;
     }
     return null;
   },

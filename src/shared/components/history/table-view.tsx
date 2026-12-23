@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
   TrashIcon,
+  useToast,
 } from "@irshadnazree/just-things-ui";
 import type { ReactNode } from "react";
 
@@ -59,6 +60,7 @@ export default function TableView<TItem extends { id: string }, TStoredItem>({
   minWidthClassName = "min-w-200",
   getItemLabel,
 }: TableViewProps<TItem, TStoredItem>) {
+  const toast = useToast();
   function toggleSelection(id: string) {
     const newSelection = new Set(selectedItems);
     if (newSelection.has(id)) {
@@ -90,10 +92,15 @@ export default function TableView<TItem extends { id: string }, TStoredItem>({
 
   async function handleDuplicateItem(id: string) {
     const newId = duplicateItem(id);
-    if (newId) {
-      setItems(await loadItems());
-      openItem(newId);
+    if (!newId) {
+      toast.error("Failed to duplicate", {
+        description:
+          "The document may have been deleted, or the browser's storage may be full.",
+      });
+      return;
     }
+    setItems(await loadItems());
+    openItem(newId);
   }
 
   function handleDeleteItem(id: string) {

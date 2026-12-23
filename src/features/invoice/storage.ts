@@ -17,22 +17,22 @@ const STORAGE_KEY = "invoices";
 const currentYear = new Date().getFullYear();
 const DEFAULT_INVOICE_ID = `INV-${currentYear}-001`;
 
+/** The next unused invoice number this year, such as `INV-2026-004`. */
+export function getNextInvoiceId(): string {
+  return getNextDisplayId(
+    loadInvoicesFromStorage(),
+    (invoice) => invoice.invoiceId,
+    DEFAULT_INVOICE_ID
+  );
+}
+
 export function generateId(formData: InvoiceFormData): InvoiceFormData {
   const today = new Date().toISOString().split("T")[0];
-
-  const existingInvoices = loadInvoicesFromStorage();
-  const nextInvoiceId =
-    formData.invoiceId ||
-    getNextDisplayId(
-      existingInvoices,
-      (invoice) => invoice.invoiceId,
-      DEFAULT_INVOICE_ID
-    );
 
   return {
     ...formData,
     id: formData.id || generateRandomString(10),
-    invoiceId: nextInvoiceId,
+    invoiceId: formData.invoiceId || getNextInvoiceId(),
     invoiceDate: formData.invoiceDate || today,
   };
 }

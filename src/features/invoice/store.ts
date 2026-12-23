@@ -4,6 +4,7 @@ import {
   deleteInvoicesFromStorage,
   findInvoiceById,
   generateId,
+  getNextInvoiceId,
   isInvoiceValid,
   loadInvoicesFromStorage,
   saveInvoiceToArray,
@@ -13,10 +14,7 @@ import type {
   InvoiceLineItem,
   InvoiceStore,
 } from "@/features/invoice/types";
-import {
-  generateRandomString,
-  incrementCodeFlexible,
-} from "@/shared/lib/id-helpers";
+import { generateRandomString } from "@/shared/lib/id-helpers";
 
 export const initialFormData: InvoiceFormData = {
   id: "",
@@ -243,19 +241,16 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
       const duplicatedInvoice = {
         ...invoice,
         id: generateRandomString(10),
-        invoiceId: incrementCodeFlexible(invoice.invoiceId),
+        invoiceId: getNextInvoiceId(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
 
-      try {
-        saveInvoiceToArray(duplicatedInvoice);
-        set({ formData: duplicatedInvoice });
-        return duplicatedInvoice.id;
-      } catch (error) {
-        console.error("Failed to duplicate invoice:", error);
-        throw new Error("Failed to duplicate invoice", { cause: error });
+      if (!saveInvoiceToArray(duplicatedInvoice)) {
+        return null;
       }
+      set({ formData: duplicatedInvoice });
+      return duplicatedInvoice.id;
     }
     return null;
   },

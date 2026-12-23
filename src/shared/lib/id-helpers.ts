@@ -8,21 +8,6 @@ export function generateRandomString(length: number): string {
   );
 }
 
-const CODE_REGEX = /^(\D*)(\d+)$/;
-
-export function incrementCodeFlexible(code: string) {
-  const match = code.match(CODE_REGEX);
-  if (!match) {
-    throw new Error("Code must end with digits");
-  }
-  const [, prefix, digits] = match;
-  const next = String(Number.parseInt(digits, 10) + 1).padStart(
-    digits.length,
-    "0"
-  );
-  return prefix + next;
-}
-
 const DISPLAY_ID_REGEX = /^([A-Z]{3})-(\d{4})-(\d{3})$/;
 
 /**

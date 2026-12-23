@@ -17,22 +17,22 @@ const STORAGE_KEY = "quotations";
 const currentYear = new Date().getFullYear();
 const DEFAULT_QUOTATION_ID = `QUO-${currentYear}-001`;
 
+/** The next unused quotation number this year, such as `QUO-2026-004`. */
+export function getNextQuotationId(): string {
+  return getNextDisplayId(
+    loadQuotationsFromStorage(),
+    (quotation) => quotation.quotationId,
+    DEFAULT_QUOTATION_ID
+  );
+}
+
 export function generateId(formData: QuotationFormData): QuotationFormData {
   const today = new Date().toISOString().split("T")[0];
-
-  const existingQuotations = loadQuotationsFromStorage();
-  const nextQuotationId =
-    formData.quotationId ||
-    getNextDisplayId(
-      existingQuotations,
-      (quotation) => quotation.quotationId,
-      DEFAULT_QUOTATION_ID
-    );
 
   return {
     ...formData,
     id: formData.id || generateRandomString(10),
-    quotationId: nextQuotationId,
+    quotationId: formData.quotationId || getNextQuotationId(),
     quotationDate: formData.quotationDate || today,
   };
 }
