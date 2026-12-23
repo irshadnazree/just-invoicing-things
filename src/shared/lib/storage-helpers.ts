@@ -27,6 +27,23 @@ export function findItemById<T extends { id: string }>(
   return items.find((item) => item.id === id) || null;
 }
 
+let persistenceRequested = false;
+
+/**
+ * Asks the browser not to evict this site's data when disk space runs low. Best effort, once
+ * per page load: some browsers ask the user, others decide on their own.
+ */
+export function requestPersistentStorage(): void {
+  const storage = globalThis.navigator?.storage;
+  if (persistenceRequested || !storage?.persist) {
+    return;
+  }
+  persistenceRequested = true;
+  void storage.persist().catch((error: unknown) => {
+    console.warn("Persistent storage request failed:", error);
+  });
+}
+
 /**
  * Adds or replaces one item, newest first. Nothing is ever evicted to make
  * room: records must be kept, so a full storage makes the save fail instead.
@@ -54,7 +71,11 @@ export function saveItemToArray<
       items.unshift(itemWithTimestamps);
     }
 
-    return saveToStorage(key, items);
+    const saved = saveToStorage(key, items);
+    if (saved) {
+      requestPersistentStorage();
+    }
+    return saved;
   } catch {
     return false;
   }
