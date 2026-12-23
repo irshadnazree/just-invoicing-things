@@ -6,7 +6,7 @@ Create, read and update quotations and invoices through the page API instead of 
 
 - Every page installs `window.justInvoicingThings` (`list`, `get`, `createInvoice`, `createQuotation`, `update`, `open`, `help`, `version`) and registers the WebMCP tools `list_documents`, `get_document` (both read-only), `create_invoice`, `create_quotation`, `update_document` and `open_document` on `document.modelContext` (or the legacy `navigator.modelContext`).
 - Input is validated with zod before anything is saved; unknown fields are rejected. Numbers (`INV-YYYY-NNN`, `QUO-YYYY-NNN`) and dates are generated when omitted, exactly as the editor does.
-- Documents live only in localStorage, 100 per list (creating a 101st drops the oldest-created).
+- Documents live only in localStorage, with no per-list cap: nothing is evicted, and a full storage makes the save fail (records must be kept for 7 years; see `docs/research/legal-compliance.md`).
 - To make a PDF, call `open(kind, id, "preview")` and print the page (`window.print()`, or CDP `Page.printToPDF` headlessly). The preview routes render whatever the store holds, so loading `/invoice/preview` directly shows nothing.
 - Code: `src/agent/documents.ts` (schemas, create/update/list/get, totals), `src/agent/agent-api.ts` (`window.justInvoicingThings`, WebMCP tool definitions, navigation), `src/agent/webmcp.ts` (registration that never throws). `src/routes/__root.tsx` installs it.
 - **Keep the docs in step:** a new tool, method, input field or behaviour change must update `public/llms.txt`, the `help` text in `src/agent/agent-api.ts`, the tool's `inputSchema`, and this section in the same commit.

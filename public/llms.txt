@@ -87,7 +87,7 @@ Quotation totals, deposits, second payments and final payments are returned as m
 ## Storage
 
 - Documents live only in this browser's localStorage (`invoices` and `quotations` keys). Another browser, profile or private window sees none of them, and clearing site data deletes them.
-- Each list holds 100 documents. Creating a 101st drops the oldest-created one; updating a document keeps its place.
+- Lists have no size cap and nothing is ever deleted to make room. New documents go first; updating a document keeps its place.
 - If the browser refuses a write (storage full), the call throws and nothing changes.
 
 ## PDFs

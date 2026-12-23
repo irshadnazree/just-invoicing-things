@@ -36,9 +36,6 @@ export const DOCUMENT_KINDS: ReadonlyArray<DocumentKind> = [
 export const CURRENCIES = ["RM"] as const;
 export const PAYMENT_TYPES = ["One-time payment", "Recurring payment"] as const;
 
-/** Each list keeps 100 documents; creating a 101st drops the oldest-created one. */
-export const STORAGE_LIMIT = 100;
-
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const exportedBlankAsMissing = (value: unknown) =>

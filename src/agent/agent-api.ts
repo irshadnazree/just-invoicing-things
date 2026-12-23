@@ -13,7 +13,6 @@ import {
   getQuotationDocument,
   listDocuments,
   PAYMENT_TYPES,
-  STORAGE_LIMIT,
   updateDocument,
 } from "./documents";
 import type { DocumentKind } from "./documents";
@@ -57,7 +56,7 @@ WRITE (returns the saved document's summary and totals)
 Missing numbers continue from the highest INV-YYYY-NNN / QUO-YYYY-NNN used this year; dates default to today.
 Every amount is in Malaysian ringgit (RM); currency is optional and only "RM" or "MYR" is accepted.
 Companies may be a string or { company }. An exported JSON file from the editor is valid input.
-Each list holds ${STORAGE_LIMIT} documents; creating one more drops the oldest-created. Updates keep their place.
+Lists have no size cap and nothing is deleted to make room; if browser storage is full, the save throws.
 To make a PDF, open the preview and print it (window.print(), or CDP Page.printToPDF headlessly).
 
 WebMCP (document.modelContext, or legacy navigator.modelContext), on every page:

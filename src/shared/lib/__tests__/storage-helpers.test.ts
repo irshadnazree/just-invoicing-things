@@ -73,25 +73,14 @@ describe("saveItemToArray", () => {
     expect(items[1].createdAt).toBe("2020-01-01T00:00:00.000Z");
   });
 
-  it("keeps only the 100 newest items by default", () => {
-    for (let index = 1; index <= 101; index++) {
+  it("never evicts items, however many are saved", () => {
+    for (let index = 1; index <= 150; index++) {
       expect(saveItemToArray(KEY, doc(String(index)))).toBe(true);
     }
     const items = loadFromStorage<Doc>(KEY);
-    expect(items).toHaveLength(100);
-    expect(items[0].id).toBe("101");
-    expect(findItemById<Doc>(KEY, "1")).toBeNull();
-    expect(findItemById<Doc>(KEY, "2")?.name).toBe("Doc 2");
-  });
-
-  it("honours a custom limit", () => {
-    for (const id of ["a", "b", "c"]) {
-      saveItemToArray(KEY, doc(id), () => true, 2);
-    }
-    expect(loadFromStorage<Doc>(KEY).map((item) => item.id)).toEqual([
-      "c",
-      "b",
-    ]);
+    expect(items).toHaveLength(150);
+    expect(items[0].id).toBe("150");
+    expect(findItemById<Doc>(KEY, "1")?.name).toBe("Doc 1");
   });
 
   it("rejects invalid items without writing", () => {

@@ -27,14 +27,13 @@ export function findItemById<T extends { id: string }>(
   return items.find((item) => item.id === id) || null;
 }
 
+/**
+ * Adds or replaces one item, newest first. Nothing is ever evicted to make
+ * room: records must be kept, so a full storage makes the save fail instead.
+ */
 export function saveItemToArray<
   T extends { id: string; createdAt?: string; updatedAt?: string },
->(
-  key: string,
-  item: T,
-  isValid: (itm: T) => boolean = () => true,
-  limit = 100
-): boolean {
+>(key: string, item: T, isValid: (itm: T) => boolean = () => true): boolean {
   if (!isValid(item)) {
     return false;
   }
@@ -53,10 +52,6 @@ export function saveItemToArray<
       items[existingIndex] = itemWithTimestamps;
     } else {
       items.unshift(itemWithTimestamps);
-    }
-
-    if (items.length > limit) {
-      items.splice(limit);
     }
 
     return saveToStorage(key, items);
