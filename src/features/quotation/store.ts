@@ -17,6 +17,11 @@ import type {
 } from "@/features/quotation/types";
 import { generateRandomString } from "@/shared/lib/id-helpers";
 
+// WARNING: Calling a deposit part payment means it is generally refundable if the client cancels
+const DEFAULT_TERMS = [
+  "Any deposit is part payment of the total price and will be credited against the final invoice.",
+];
+
 export const initialFormData: QuotationFormData = {
   id: "",
   createdAt: "",
@@ -37,7 +42,7 @@ export const initialFormData: QuotationFormData = {
   depositPercent: 0,
   hasSecondPayment: false,
   secondPaymentPercent: 0,
-  terms: [],
+  terms: DEFAULT_TERMS,
 };
 
 export const useQuotationStore = create<QuotationStore>((set, get) => ({

@@ -5,6 +5,7 @@ import { initialFormData as initialQuotation } from "@/features/quotation/store"
 
 import {
   createInvoice,
+  createQuotation,
   getInvoiceDocument,
   listDocuments,
   updateDocument,
@@ -78,5 +79,14 @@ describe("SST", () => {
 
     updateDocument("invoice", id, { invoiceFrom: "Studio" });
     expect(getInvoiceDocument(id)).toMatchObject({ tax: 0, total: 100 });
+  });
+});
+
+describe("default quotation terms", () => {
+  it("describes a deposit as part payment unless terms are given", () => {
+    expect(createQuotation({ projectTitle: "A" }).terms[0]).toContain(
+      "part payment"
+    );
+    expect(createQuotation({ projectTitle: "B", terms: [] }).terms).toEqual([]);
   });
 });

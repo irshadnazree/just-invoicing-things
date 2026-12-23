@@ -13,7 +13,7 @@ import { useShallow } from "zustand/react/shallow";
 
 import FormWrapper from "@/features/quotation/components/form-wrapper";
 import { isQuotationValid } from "@/features/quotation/storage";
-import { useQuotationStore } from "@/features/quotation/store";
+import { initialFormData, useQuotationStore } from "@/features/quotation/store";
 import type { QuotationFormData } from "@/features/quotation/types";
 import { PageHeader } from "@/shared/components/page-header";
 import { SaveStatus } from "@/shared/components/save-status";
@@ -60,7 +60,7 @@ export function QuotationEditorPage({ quotationId }: { quotationId: string }) {
       formData.quotationFor.company.trim() !== "" ||
       formData.bankAccount.trim() !== "" ||
       formData.items.length > 0 ||
-      formData.terms.length > 0)
+      formData.terms.join("\n") !== initialFormData.terms.join("\n"))
   );
 
   const {

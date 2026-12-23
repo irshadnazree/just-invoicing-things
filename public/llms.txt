@@ -83,12 +83,14 @@ Quotation (needs `projectTitle`):
   depositPercent: 50,                // 0-100
   hasSecondPayment: false,
   secondPaymentPercent: 0,           // 0-100; deposit (if any) + second payment must not exceed 100
-  terms: ["Valid for 30 days"],
+  terms: ["Valid for 30 days"],      // omit for the default deposit term; [] for none
   items: [{ name: "Build", details: [], quantity: 1, rate: 8000 }]
 }
 ```
 
 Quotation totals, deposits, second payments and final payments are returned as maps keyed by currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`), which today always have the single key `"RM"`. Invoice results carry `subtotal`, `reduction`, `totalExcludingTax`, `taxRate` (`null` when none), `taxExempt`, `tax` and `total` (including SST). Amounts are rounded to 2 decimals the same way the printed document shows them.
+
+When `terms` is omitted, a new quotation gets one: "Any deposit is part payment of the total price and will be credited against the final invoice."
 
 A printed quotation ends with an acceptance block (name, signature, date) for the client to fill in by hand.
 
