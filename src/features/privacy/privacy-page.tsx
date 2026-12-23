@@ -125,8 +125,8 @@ export function PrivacyPage() {
 
         <h3 className="jt-h3">Data yang disimpan dalam pelayar anda</h3>
         <p>
-          Apa yang anda taip disimpan dalam storan pelayar pada peranti anda:
-          butiran anda, nama pelanggan, alamat, nombor pengenalan, butiran
+          Maklumat yang anda masukkan disimpan dalam storan pelayar pada peranti
+          anda: butiran anda, nama pelanggan, alamat, nombor pengenalan, butiran
           hubungan, jumlah, butiran bank dan resit. Pilihan tema (cerah atau
           gelap) turut disimpan di situ. Kami tidak pernah menerima data ini.
         </p>
@@ -136,30 +136,30 @@ export function PrivacyPage() {
           undang-undang perlindungan data Malaysia.
         </p>
 
-        <h3 className="jt-h3">Data teknikal semasa anda melawat</h3>
+        <h3 className="jt-h3">Data teknikal semasa anda melayari laman ini</h3>
         <p>
-          Laman ini dihoskan di Cloudflare. Semasa anda melawat, pelayar anda
-          menghantar alamat IP, butiran pelayar dan alamat halaman yang diminta.
-          Alamat halaman dokumen tersimpan mengandungi ID dalaman rawak, bukan
-          kandungannya.
+          Laman ini dihoskan di Cloudflare. Semasa anda melayarinya, pelayar
+          anda menghantar alamat IP, butiran pelayar dan alamat halaman yang
+          diminta. Alamat halaman dokumen tersimpan mengandungi ID dalaman
+          rawak, bukan kandungannya.
         </p>
         <p>
           Cloudflare, penyedia pengehosan dan keselamatan kami, menerima dan
           memproses data ini untuk memaparkan dan melindungi laman ini.
           Cloudflare mungkin menambah skrip keselamatan kecil, menetapkan kuki
-          bagi menyemak bahawa pelawat bukan bot, dan menerima laporan jika
-          sesuatu permintaan gagal. Kami mematikan log permintaan pelayan kami
-          (Cloudflare Workers Logs). Cloudflare masih boleh memaparkan laporan
-          trafik dan keselamatan, termasuk alamat IP bagi permintaan yang
-          disemak atau disekat.
+          bagi memastikan pelawat bukan bot, dan menerima laporan jika sesuatu
+          permintaan gagal. Kami telah menyahaktifkan log permintaan pelayan
+          kami (Cloudflare Workers Logs). Cloudflare masih boleh memaparkan
+          kepada kami laporan trafik dan keselamatan, termasuk alamat IP bagi
+          permintaan yang disemak atau disekat.
         </p>
 
-        <h3 className="jt-h3">Data yang diperlukan dan pilihan</h3>
+        <h3 className="jt-h3">Data wajib dan pilihan</h3>
         <p>
-          Semasa anda melawat, pelayar anda menghantar data teknikal ini. Jika
-          anda tidak mahukannya, jangan gunakan laman ini. Mengisi dokumen
-          adalah pilihan anda. Tanpa butiran tersebut, dokumen yang dicetak
-          tidak akan lengkap.
+          Semasa anda melayari laman ini, pelayar anda menghantar data teknikal
+          ini. Jika anda tidak mahukannya, jangan gunakan laman ini. Mengisi
+          dokumen adalah pilihan anda. Tanpa butiran tersebut, dokumen yang
+          dicetak tidak akan lengkap.
         </p>
 
         <h3 className="jt-h3">Cara mengehadkan atau memadam data</h3>
@@ -170,7 +170,7 @@ export function PrivacyPage() {
             dokumen anda.
           </li>
           <li>
-            Gunakan tetingkap peribadi. Dokumen anda dibuang apabila anda
+            Gunakan tetingkap peribadi. Dokumen anda dipadamkan apabila anda
             menutupnya.
           </li>
         </ul>
@@ -193,10 +193,10 @@ export function PrivacyPage() {
           selamat.
         </p>
 
-        <h3 className="jt-h3">Akses, pembetulan dan hubungi kami</h3>
+        <h3 className="jt-h3">Akses, pembetulan dan cara menghubungi kami</h3>
         <p>
           Anda boleh memohon untuk mengakses atau membetulkan data peribadi yang
-          kami pegang. Dokumen anda kekal pada peranti anda, bukan dengan kami.
+          kami simpan. Dokumen anda kekal pada peranti anda, bukan dengan kami.
           Untuk pertanyaan atau permohonan, buka isu di <IssuesLink />. Isu
           boleh dilihat oleh umum, jadi jangan masukkan maklumat peribadi di
           situ.
