@@ -7,5 +7,6 @@ export default defineConfig({
     compatibilityFlags: ["nodejs_compat"],
     entrypoint: "@tanstack/react-start/server-entry",
     domains: ["finance.ruxera.com"],
+    observability: { enabled: false },
   },
 });
