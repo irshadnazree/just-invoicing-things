@@ -27,6 +27,8 @@ type QuotationFormData = {
   updatedAt: string;
   quotationId: string;
   quotationDate: string;
+  /** Last day the offer can be accepted, `YYYY-MM-DD`, or empty */
+  validUntil?: string;
   bankAccount: string;
   quotationFrom: CompanyInfo;
   quotationFor: CompanyInfo;

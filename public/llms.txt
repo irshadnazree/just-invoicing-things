@@ -73,6 +73,7 @@ Quotation (needs `projectTitle`):
 {
   quotationId: "QUO-2026-003",       // optional; next QUO-YYYY-NNN when omitted
   quotationDate: "2026-12-15",
+  validUntil: "2027-01-14",          // optional last day of the offer; "" removes it
   quotationFrom: "My Studio",
   quotationFor: "Client Sdn Bhd",
   projectTitle: "Website revamp",
@@ -88,6 +89,8 @@ Quotation (needs `projectTitle`):
 ```
 
 Quotation totals, deposits, second payments and final payments are returned as maps keyed by currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`), which today always have the single key `"RM"`. Invoice results carry `subtotal`, `reduction`, `totalExcludingTax`, `taxRate` (`null` when none), `taxExempt`, `tax` and `total` (including SST). Amounts are rounded to 2 decimals the same way the printed document shows them.
+
+A printed quotation ends with an acceptance block (name, signature, date) for the client to fill in by hand.
 
 ## Storage
 

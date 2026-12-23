@@ -55,6 +55,15 @@ function ProjectDetailsSectionComponent({
               value={quotationDate}
             />
           </Field>
+          <Field label="Valid until (optional)">
+            <Input
+              min={quotationDate}
+              onClick={openDatePicker}
+              onValueChange={(value) => onUpdateField("validUntil", value)}
+              type="date"
+              value={formData.validUntil ?? ""}
+            />
+          </Field>
           <Field label="Payment type">
             <Select
               items={[

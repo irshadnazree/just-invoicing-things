@@ -39,6 +39,25 @@ function renderPaymentRow(params: {
   );
 }
 
+// WARNING: Printed blank on purpose; the client fills it in by hand.
+function AcceptanceBlock() {
+  return (
+    <div className="break-inside-avoid border-black border-t p-3 max-sm:p-2">
+      <h3 className="mb-1 font-bold">Acceptance</h3>
+      <p className="text-sm">
+        I accept this quotation and its terms and conditions.
+      </p>
+      <div className="mt-10 grid grid-cols-3 gap-6 text-sm">
+        {["Name", "Signature", "Date"].map((label) => (
+          <div className="border-black border-t pt-1" key={label}>
+            {label}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The printable quotation for whatever the quotation store holds. */
 export function QuotationPreviewPage() {
   const formData = useQuotationData();
@@ -178,6 +197,14 @@ export function QuotationPreviewPage() {
                   <strong>Quotation Date</strong>
                 </div>
                 <div>{formData.quotationDate}</div>
+                {formData.validUntil && (
+                  <>
+                    <div className="mt-2 text-sm">
+                      <strong>Valid Until</strong>
+                    </div>
+                    <div>{formData.validUntil}</div>
+                  </>
+                )}
               </td>
             </tr>
             <tr>
@@ -255,6 +282,8 @@ export function QuotationPreviewPage() {
           ))}
         </ol>
       </div>
+
+      <AcceptanceBlock />
     </DocumentPreviewPage>
   );
 }

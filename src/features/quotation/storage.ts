@@ -96,6 +96,7 @@ const storedQuotationSchema = z.looseObject({
   hasSecondPayment: z.boolean().optional(),
   secondPaymentPercent: z.number().optional(),
   terms: z.array(z.string()),
+  validUntil: z.string().optional(),
 });
 
 /** Loose check for a quotation read from a backup file: the fields the app reads without a fallback. */

@@ -137,6 +137,7 @@ const quotationInput = z
     ...exportOnly,
     quotationId: z.string().trim().min(1).optional(),
     quotationDate: date.optional(),
+    validUntil: z.union([z.literal(""), date]).optional(),
     quotationFrom: company.optional(),
     quotationFor: company.optional(),
     projectTitle: z.string().optional(),

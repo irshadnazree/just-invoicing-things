@@ -47,6 +47,7 @@ WRITE (returns the saved document's summary and totals)
   }, { open: "none" | "edit" | "preview" })
   justInvoicingThings.createQuotation({
     projectTitle: "Website revamp", quotationFor: "Client", quotationFrom: "My Studio",
+    validUntil?: "2027-01-14",
     paymentType: "One-time payment" | "Recurring payment" (no deposit),
     depositPercent: 50, hasSecondPayment: false, secondPaymentPercent: 0,
     items: [{ name: "Build", details: [], quantity: 1, rate: 8000 }],
@@ -316,6 +317,10 @@ const QUOTATION_PROPERTIES = {
     description: "Quotation number; the next QUO-YYYY-NNN when omitted",
   },
   quotationDate: DATE_SCHEMA,
+  validUntil: {
+    type: "string",
+    description: 'Last day of the offer, YYYY-MM-DD, or "" for none',
+  },
   quotationFrom: { ...COMPANY_SCHEMA, description: "Who is quoting" },
   quotationFor: { ...COMPANY_SCHEMA, description: "The client" },
   projectTitle: { type: "string" },

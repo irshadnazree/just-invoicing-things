@@ -243,6 +243,8 @@ export const useQuotationStore = create<QuotationStore>((set, get) => ({
         ...jsonData,
         id: generateRandomString(10),
         items: jsonData.items ?? state.formData.items,
+        // WARNING: A file without this must not inherit the open quotation's
+        validUntil: jsonData.validUntil,
         quotationFrom: jsonData.quotationFrom ?? state.formData.quotationFrom,
         quotationFor: jsonData.quotationFor ?? state.formData.quotationFor,
       };
