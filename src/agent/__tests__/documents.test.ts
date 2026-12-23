@@ -81,6 +81,13 @@ describe("SST", () => {
     updateDocument("invoice", id, { invoiceFrom: "Studio" });
     expect(getInvoiceDocument(id)).toMatchObject({ tax: 0, total: 100 });
   });
+
+  it("does not come back when a registration number is added later", () => {
+    const { id } = createInvoice({ invoiceFrom: seller, items, taxRate: 8 });
+    updateDocument("invoice", id, { invoiceFrom: "Studio" });
+    updateDocument("invoice", id, { invoiceFrom: seller });
+    expect(getInvoiceDocument(id)).toMatchObject({ taxRate: null, total: 100 });
+  });
 });
 
 describe("issued invoices and notes", () => {
@@ -95,6 +102,18 @@ describe("issued invoices and notes", () => {
     expect(note.invoiceId).toStartWith("CRN-");
     expect(note.status).toBeUndefined();
     expect(getInvoiceDocument(note.id).status).toBe("draft");
+  });
+
+  it("drops the e-invoice id of an issued document it copies, not a given one", () => {
+    const copy = createInvoice({
+      invoiceTo: "Client",
+      status: "issued",
+      einvoiceId: "UUID-1",
+    });
+    const own = createInvoice({ invoiceTo: "Client", einvoiceId: "UUID-2" });
+
+    expect(copy.einvoiceId).toBeUndefined();
+    expect(own.einvoiceId).toBe("UUID-2");
   });
 
   it("refuses to change an issued invoice", () => {

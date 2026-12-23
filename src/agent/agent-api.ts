@@ -62,9 +62,10 @@ WRITE (returns the saved document's summary and totals)
 Missing numbers continue from the highest INV- / CRN- / DBN- / QUO-YYYY-NNN used this year; dates default to today.
 Omitted quotation terms get one default term: the deposit is part payment. Pass terms: [] for none.
 Every amount is in Malaysian ringgit (RM); currency is optional and only "RM" or "MYR" is accepted.
-Companies may be a string or { company, address?, registrationNumber?, tin?, email?, phone? }; only filled
-details print. A given company replaces that whole party, details included.
-An exported JSON file from the editor is valid input.
+Companies may be a string or { company, address?, registrationNumber?, tin?, email?, phone? }; invoiceFrom
+also takes sstNumber?. Only filled details print. A given company replaces that whole party, details included.
+An exported JSON file from the editor is valid input and becomes a new draft, without the e-invoice ID
+of an issued document.
 Lists have no size cap and nothing is deleted to make room; if browser storage is full, the save throws.
 To make a PDF, open the preview and print it (window.print(), or CDP Page.printToPDF headlessly).
 

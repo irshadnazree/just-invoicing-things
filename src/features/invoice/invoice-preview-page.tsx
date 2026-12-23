@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { InvoiceSheet } from "@/features/invoice/components/invoice-sheet";
 import { useInvoiceStore } from "@/features/invoice/store";
 import { documentTitle } from "@/features/invoice/titles";
+import { useLockedInvoiceSync } from "@/features/invoice/use-locked-invoice-sync";
 import { DocumentPreviewPage } from "@/shared/components/document/document-preview-page";
 import { printWithTitle } from "@/shared/lib/print";
 import { generatePrintFilename } from "@/shared/lib/utils";
@@ -11,6 +12,7 @@ import { generatePrintFilename } from "@/shared/lib/utils";
 export function InvoicePreviewPage() {
   const { formData } = useInvoiceStore();
   const navigate = useNavigate();
+  useLockedInvoiceSync();
 
   function goBack() {
     void navigate({

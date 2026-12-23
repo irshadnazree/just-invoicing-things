@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { numberToWords } from "@/features/invoice/format";
 import { useInvoiceStore } from "@/features/invoice/store";
+import { useLockedInvoiceSync } from "@/features/invoice/use-locked-invoice-sync";
 import { DocumentPreviewPage } from "@/shared/components/document/document-preview-page";
 import { PartyDetails } from "@/shared/components/document/party-details";
 import { printWithTitle } from "@/shared/lib/print";
@@ -15,6 +16,7 @@ import {
 export function ReceiptPage() {
   const { formData } = useInvoiceStore();
   const navigate = useNavigate();
+  useLockedInvoiceSync();
   const { receipt } = formData;
   const { total } = getInvoiceAmounts(formData);
 
@@ -53,14 +55,14 @@ export function ReceiptPage() {
           <div className="grid gap-4 border-black border-b p-4 sm:grid-cols-2">
             <div>
               <div className="mb-2 font-bold">Issued By</div>
-              <div className="mb-1 font-medium">
+              <div className="wrap-anywhere mb-1 font-medium">
                 {formData.invoiceFrom.company}
               </div>
               <PartyDetails party={formData.invoiceFrom} />
             </div>
             <div>
               <div className="mb-2 font-bold">Received From</div>
-              <div className="mb-1 font-medium">
+              <div className="wrap-anywhere mb-1 font-medium">
                 {formData.invoiceTo.company}
               </div>
               <PartyDetails party={formData.invoiceTo} />

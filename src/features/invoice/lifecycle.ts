@@ -5,21 +5,23 @@ import {
   getNextReceiptNumber,
   isInvoiceNumberTaken,
   loadInvoicesFromStorage,
-  saveInvoiceToArray,
+  saveInvoicesToArray,
 } from "@/features/invoice/storage";
 import type { InvoiceFormData, InvoiceReceipt } from "@/features/invoice/types";
+import { localDateStamp } from "@/shared/lib/date-input";
 
-function save(invoice: InvoiceFormData): InvoiceFormData | null {
-  return saveInvoiceToArray(invoice) ? findInvoiceById(invoice.id) : null;
+function save(
+  invoice: InvoiceFormData,
+  ...others: Array<InvoiceFormData>
+): InvoiceFormData | null {
+  return saveInvoicesToArray([invoice, ...others])
+    ? findInvoiceById(invoice.id)
+    : null;
 }
 
 function findIssued(id: string): InvoiceFormData | null {
   const invoice = findInvoiceById(id);
   return invoice?.status === "issued" ? invoice : null;
-}
-
-function today(): string {
-  return new Date().toISOString().split("T")[0];
 }
 
 /**
@@ -36,16 +38,14 @@ export function issueInvoice(id: string): InvoiceFormData | null {
   ) {
     return null;
   }
-  const issued = save({ ...invoice, status: "issued" });
-  // WARNING: The replacement's number may have been edited since the original was cancelled
+  const issued: InvoiceFormData = { ...invoice, status: "issued" };
   const original = loadInvoicesFromStorage().find(
     (other) =>
       other.status === "cancelled" && other.invoiceId === invoice.replaces
   );
-  if (issued && original) {
-    save({ ...original, replacedBy: issued.invoiceId });
-  }
-  return issued;
+  return original
+    ? save(issued, { ...original, replacedBy: issued.invoiceId })
+    : save(issued);
 }
 
 /** Voids an issued document. Refused once a receipt records payment for it. */
@@ -57,29 +57,23 @@ export function cancelInvoice(id: string): InvoiceFormData | null {
   return save({ ...invoice, status: "cancelled" });
 }
 
-/** Cancels an issued document and returns a new draft that replaces it. */
+/**
+ * Cancels an issued document and returns a new draft that replaces it. The original names its
+ * replacement only once that is issued, because until then the draft can be renumbered or deleted.
+ */
 export function replaceInvoice(id: string): InvoiceFormData | null {
   const invoice = findIssued(id);
   if (!invoice || invoice.receipt) {
     return null;
   }
-  const draft = save(
+  return save(
     copyAsDraft(invoice, {
       invoiceId: getNextInvoiceId(invoice.documentType),
-      invoiceDate: today(),
+      invoiceDate: localDateStamp(),
       replaces: invoice.invoiceId,
-    })
+    }),
+    { ...invoice, status: "cancelled" }
   );
-  if (!draft) {
-    return null;
-  }
-  return save({
-    ...invoice,
-    status: "cancelled",
-    replacedBy: draft.invoiceId,
-  })
-    ? draft
-    : null;
 }
 
 /** A draft credit or debit note against an issued invoice, starting from its items. */
@@ -96,7 +90,7 @@ export function createNote(
       documentType,
       originalInvoiceId: invoice.invoiceId,
       invoiceId: getNextInvoiceId(documentType),
-      invoiceDate: today(),
+      invoiceDate: localDateStamp(),
       paymentTerms:
         documentType === "credit-note" ? undefined : invoice.paymentTerms,
     })

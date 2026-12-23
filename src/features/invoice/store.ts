@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import { copyAsDraft } from "@/features/invoice/drafts";
+import { copyAsDraft, dropUnregisteredTax } from "@/features/invoice/drafts";
 import {
   deleteInvoicesFromStorage,
   findInvoiceById,
@@ -65,7 +65,7 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
       };
 
       return {
-        formData: updatedFormData,
+        formData: dropUnregisteredTax(updatedFormData),
       };
     }),
 
@@ -197,7 +197,7 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
       };
 
       return {
-        formData: updatedFormData,
+        formData: dropUnregisteredTax(updatedFormData),
       };
     });
   },
@@ -227,12 +227,21 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
     const formData = get().formData;
     if (formData.id) {
       // WARNING: An issued document only changes through lifecycle.ts, never from an editor's copy
-      if (findInvoiceById(formData.id)?.status) {
-        return true;
-      }
-      return saveInvoiceToArray(formData);
+      return !get().syncLockedInvoice() && saveInvoiceToArray(formData);
     }
     return false;
+  },
+
+  syncLockedInvoice: () => {
+    const { formData } = get();
+    const stored = findInvoiceById(formData.id);
+    if (!stored?.status) {
+      return false;
+    }
+    if (!formData.status || formData.updatedAt !== stored.updatedAt) {
+      set({ formData: stored });
+    }
+    return true;
   },
 
   loadInvoice: (id: string) => {

@@ -21,10 +21,19 @@ import {
 import { useInvoiceStore } from "@/features/invoice/store";
 import { documentName } from "@/features/invoice/titles";
 import type { InvoiceFormData } from "@/features/invoice/types";
+import { useLockedInvoiceSync } from "@/features/invoice/use-locked-invoice-sync";
 import { PageHeader } from "@/shared/components/page-header";
 import { SaveStatus } from "@/shared/components/save-status";
 import { useNavigationWarning } from "@/shared/components/use-navigation-warning";
 import { exportJSON, readJsonFile } from "@/shared/lib/utils";
+
+function describeSaveFailure(): string {
+  const { status } = useInvoiceStore.getState().formData;
+  if (status) {
+    return `It was already ${status} in another tab. Your last edits weren't saved.`;
+  }
+  return "The browser refused the write. Its storage may be full.";
+}
 
 /** Creates or edits the invoice `invoiceId` ("new" for a fresh one), autosaving as it goes. */
 export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
@@ -50,7 +59,9 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
     formData.id !== "" &&
     !isInvoiceValid(formData) &&
     ([formData.invoiceFrom, formData.invoiceTo].some((party) =>
-      Object.values(party).some((value) => value.trim() !== "")
+      Object.values(party).some(
+        (value) => typeof value === "string" && value.trim() !== ""
+      )
     ) ||
       formData.bankAccount.trim() !== "" ||
       formData.reductionAmount !== 0 ||
@@ -99,6 +110,8 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
     }
   }, [invoiceId, loadInvoice, initializeInvoice, router, saveInvoice]);
 
+  useLockedInvoiceSync();
+
   useEffect(() => {
     if (!formData.id || formData.status || !isInvoiceValid(formData)) {
       return;
@@ -113,8 +126,7 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
 
       if (!success) {
         toast.error("Failed to save invoice", {
-          description:
-            "The browser refused the write. Its storage may be full.",
+          description: describeSaveFailure(),
         });
       }
     }, 1000);
@@ -136,10 +148,12 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
   function handleIssue() {
     setIsConfirmingIssue(false);
     hasPendingSave.current = false;
-    const { id } = formData;
+    const { id, invoiceId: number } = formData;
     if (!saveInvoice() || !issueInvoice(id)) {
       toast.error("Couldn't mark it as issued", {
-        description: "The browser refused the write. Its storage may be full.",
+        description: isInvoiceNumberTaken(number, id)
+          ? `Another document already uses ${number}.`
+          : describeSaveFailure(),
       });
       return;
     }
@@ -256,7 +270,11 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
 
       <ConfirmDialog
         confirmLabel="Mark as issued"
-        description="You won't be able to edit it afterwards. To correct it, you cancel and replace it, or add a credit or debit note."
+        description={
+          formData.documentType
+            ? "You won't be able to edit it afterwards. To correct it, you cancel and replace it."
+            : "You won't be able to edit it afterwards. To correct it, you cancel and replace it, or add a credit or debit note."
+        }
         onConfirm={handleIssue}
         onCancel={() => setIsConfirmingIssue(false)}
         open={isConfirmingIssue}

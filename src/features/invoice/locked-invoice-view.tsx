@@ -32,12 +32,13 @@ import {
   recordReceipt,
   replaceInvoice,
 } from "@/features/invoice/lifecycle";
+import { findInvoiceById } from "@/features/invoice/storage";
 import { useInvoiceStore } from "@/features/invoice/store";
 import { documentName } from "@/features/invoice/titles";
 import type { InvoiceFormData } from "@/features/invoice/types";
 import { DocumentSheet } from "@/shared/components/document/document-sheet";
 import { PageHeader } from "@/shared/components/page-header";
-import { openDatePicker } from "@/shared/lib/date-input";
+import { localDateStamp, openDatePicker } from "@/shared/lib/date-input";
 
 type OpenDialog = "cancel" | "replace" | "payment" | "einvoice" | null;
 
@@ -48,7 +49,7 @@ type DialogFormProps = {
 };
 
 function PaymentDialog({ invoice, onClose, onDone }: DialogFormProps) {
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localDateStamp());
   const [method, setMethod] = useState("Bank transfer");
 
   return (
@@ -162,9 +163,16 @@ export function LockedInvoiceView({
   function report(saved: InvoiceFormData | null): saved is InvoiceFormData {
     close();
     if (!saved) {
+      const isStale =
+        findInvoiceById(invoice.id)?.updatedAt !== invoice.updatedAt;
       toast.error("Couldn't save the change", {
-        description: "The browser refused the write. Its storage may be full.",
+        description: isStale
+          ? "It was changed in another tab. Check it and try again."
+          : "The browser refused the write. Its storage may be full.",
       });
+      if (isStale) {
+        loadInvoice(invoice.id);
+      }
       return false;
     }
     return true;
@@ -183,7 +191,7 @@ export function LockedInvoiceView({
   }
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="document-preview-page flex flex-col gap-6">
       <PageHeader
         actions={
           <>
@@ -264,6 +272,7 @@ export function LockedInvoiceView({
             </Button>
           </>
         }
+        className="print:hidden"
         leading={
           <Button
             aria-label="Back to invoices"
@@ -282,7 +291,9 @@ export function LockedInvoiceView({
         title={name}
       />
 
-      <Surface className="wrap-anywhere">{describe(invoice)}</Surface>
+      <Surface className="wrap-anywhere print:hidden">
+        {describe(invoice)}
+      </Surface>
 
       <DocumentSheet border="thin">
         <InvoiceSheet invoice={invoice} />

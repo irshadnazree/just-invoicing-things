@@ -68,11 +68,11 @@ Invoice (needs `invoiceTo` or at least one item):
 
 Item fields: `name` and `rate` are required; `details` (bullet lines, default `[]`), `code` (default `""`) and `quantity` (default `1`, >= 0) are optional.
 
-SST: leave it out unless the user says their business is SST-registered (most small businesses are not, and an unregistered one must not show tax). A registered seller has `invoiceFrom: { company, sstNumber }` and then one of `taxRate` (percent, such as 8 or 6; `null` removes it) or `taxExempt: true`. Never choose a rate yourself. SST is charged on the discounted subtotal. Without an `sstNumber`, `taxRate` and `taxExempt` are rejected. Invoices only.
+SST: leave it out unless the user says their business is SST-registered (most small businesses are not, and an unregistered one must not show tax). A registered seller has `invoiceFrom: { company, sstNumber }` and then one of `taxRate` (percent, such as 8 or 6; `null` removes it) or `taxExempt: true`. Never choose a rate yourself. SST is charged on the discounted subtotal. Without an `sstNumber`, `taxRate` and `taxExempt` are rejected, and an `update` that removes the `sstNumber` removes them too. Invoices only.
 
 ### Issued, cancelled and paid invoices
 
-In the app the user can mark an invoice (or note) as issued, cancel it, cancel and replace it, raise a credit or debit note, and record its payment, which creates an `RCT-YYYY-NNN` receipt. The API can't do any of these. Every invoice result carries `documentType` (`"invoice"`, `"credit-note"` or `"debit-note"`), `status` (`"draft"`, `"issued"` or `"cancelled"`) and `receiptNumber` when paid. `update` throws for an issued or cancelled document. `status`, `replaces`, `replacedBy` and `receipt` in input are ignored, so an exported file is still valid and always becomes a new draft.
+In the app the user can mark an invoice (or note) as issued, cancel it, cancel and replace it, raise a credit or debit note, and record its payment, which creates an `RCT-YYYY-NNN` receipt. The API can't do any of these. Every invoice result carries `documentType` (`"invoice"`, `"credit-note"` or `"debit-note"`), `status` (`"draft"`, `"issued"` or `"cancelled"`) and `receiptNumber` when paid. `update` throws for an issued or cancelled document. `status`, `replaces`, `replacedBy` and `receipt` in input are ignored, and so is `einvoiceId` when a `status` comes with it (that ID belongs to the exported document), so an exported file is still valid and always becomes a new draft.
 
 Quotation (needs `projectTitle`):
 
@@ -105,7 +105,7 @@ A printed quotation ends with an acceptance block (name, signature, date) for th
 
 - Documents live only in this browser's localStorage (`invoices` and `quotations` keys). Another browser, profile or private window sees none of them, and clearing site data deletes them.
 - Lists have no size cap and nothing is ever deleted to make room. New documents go first; updating a document keeps its place.
-- The dashboard's Backup section downloads every invoice and quotation as one JSON file, and restores one by merging it in: missing documents are added, a document is replaced only by a more recently edited copy, and nothing is deleted. A backup file is not valid input for `createInvoice` or `createQuotation`.
+- The dashboard's Backup section downloads every invoice and quotation as one JSON file, and restores one by merging it in: missing documents are added, a document is replaced only by a more recently edited copy, an issued or cancelled invoice only by one that adds a receipt, a cancellation or an e-invoice ID, and nothing is deleted. A backup file is not valid input for `createInvoice` or `createQuotation`.
 - If the browser refuses a write (storage full), the call throws and nothing changes.
 
 ## PDFs

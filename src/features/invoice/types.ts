@@ -96,7 +96,10 @@ export type InvoiceStore = {
       items?: Array<InvoiceLineItem & { amount?: number }>;
     }
   ) => void;
+  /** False when nothing was saved: the write failed, or the stored copy is locked (and now loaded) */
   saveInvoice: () => boolean;
+  /** Loads the stored copy when it is issued or cancelled; returns whether it is */
+  syncLockedInvoice: () => boolean;
   loadInvoice: (id: string) => boolean;
   getAllInvoices: () => Array<InvoiceFormData>;
   getAllInvoicesAsync: () => Promise<Array<InvoiceFormData>>;

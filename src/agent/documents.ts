@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { dropUnregisteredTax } from "@/features/invoice/drafts";
 import {
   findInvoiceById,
   generateId as generateInvoiceId,
@@ -229,7 +230,7 @@ function applyInvoice(
     items,
     taxRate,
     taxExempt,
-    status: _status,
+    status: exportedStatus,
     replaces: _replaces,
     replacedBy: _replacedBy,
     receipt: _receipt,
@@ -240,16 +241,21 @@ function applyInvoice(
     ...fields,
     currency: fields.currency ?? base.currency,
   };
+  // WARNING: A file exported from an issued document carries that document's own MyInvois ID
+  if (exportedStatus) {
+    next.einvoiceId = base.einvoiceId;
+  }
   applyTax(next, { taxRate, taxExempt }, label);
+  const taxed = dropUnregisteredTax(next);
   const docCurrency = next.currency || "RM";
   if (!items && !fields.currency) {
-    return { ...next, currency: docCurrency };
+    return { ...taxed, currency: docCurrency };
   }
   const nextItems = items
     ? items.map(({ amount: _amount, ...item }) => item)
     : base.items;
   return {
-    ...next,
+    ...taxed,
     currency: docCurrency,
     items: nextItems.map((item) => ({ ...item, currency: docCurrency })),
   };

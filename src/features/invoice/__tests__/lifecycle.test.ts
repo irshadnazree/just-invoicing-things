@@ -58,7 +58,9 @@ describe("issueInvoice", () => {
     expect(issueInvoice("abc")?.status).toBe("issued");
 
     useInvoiceStore.getState().updateField("bankAccount", "999");
-    useInvoiceStore.getState().saveInvoice();
+    expect(useInvoiceStore.getState().saveInvoice()).toBe(false);
+    expect(useInvoiceStore.getState().formData.status).toBe("issued");
+    expect(useInvoiceStore.getState().formData.bankAccount).toBe("");
 
     expect(findInvoiceById("abc")?.status).toBe("issued");
     expect(findInvoiceById("abc")?.bankAccount).toBe("");
@@ -87,6 +89,9 @@ describe("cancelling and replacing", () => {
     expect(replacement?.dueDate).toBeUndefined();
     expect(replacement?.replaces).toBe(`INV-${year}-001`);
     expect(findInvoiceById("abc")?.status).toBe("cancelled");
+    expect(findInvoiceById("abc")?.replacedBy).toBeUndefined();
+
+    issueInvoice(replacement?.id ?? "");
     expect(findInvoiceById("abc")?.replacedBy).toBe(`INV-${year}-002`);
   });
 
