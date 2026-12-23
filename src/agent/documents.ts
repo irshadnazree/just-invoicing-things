@@ -313,7 +313,7 @@ export function listDocuments(kind?: DocumentKind): Array<DocumentSummary> {
   const quotations =
     kind === "invoice" ? [] : loadQuotationsFromStorage().map(quotationSummary);
   return [...invoices, ...quotations].sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt)
+    (b.updatedAt || "").localeCompare(a.updatedAt || "")
   );
 }
 

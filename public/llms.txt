@@ -88,6 +88,7 @@ Quotation totals, deposits, second payments and final payments are returned as m
 
 - Documents live only in this browser's localStorage (`invoices` and `quotations` keys). Another browser, profile or private window sees none of them, and clearing site data deletes them.
 - Lists have no size cap and nothing is ever deleted to make room. New documents go first; updating a document keeps its place.
+- The dashboard's Backup section downloads every invoice and quotation as one JSON file, and restores one by merging it in: missing documents are added, a document is replaced only by a more recently edited copy, and nothing is deleted. A backup file is not valid input for `createInvoice` or `createQuotation`.
 - If the browser refuses a write (storage full), the call throws and nothing changes.
 
 ## PDFs

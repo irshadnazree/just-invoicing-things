@@ -1,4 +1,7 @@
+import { z } from "zod";
+
 import type { InvoiceFormData } from "@/features/invoice/types";
+import type { BackupCollection } from "@/shared/lib/backup";
 import {
   generateRandomString,
   getNextDisplayId,
@@ -62,6 +65,40 @@ export function isInvoiceValid(invoiceData: InvoiceFormData): boolean {
   const hasItems = invoiceData.items.length > 0;
   return hasInvoiceId && (hasClient || hasItems);
 }
+
+const storedCompanySchema = z.looseObject({ company: z.string() });
+
+const storedLineItemSchema = z.looseObject({
+  name: z.string(),
+  details: z.array(z.string()),
+  code: z.string().optional(),
+  quantity: z.number(),
+  rate: z.number(),
+  currency: z.string().optional(),
+});
+
+const storedInvoiceSchema = z.looseObject({
+  invoiceId: z.string(),
+  invoiceDate: z.string(),
+  bankAccount: z.string(),
+  invoiceFrom: storedCompanySchema,
+  invoiceTo: storedCompanySchema,
+  items: z.array(storedLineItemSchema),
+  currency: z.string().optional(),
+  reductionAmount: z.number().optional(),
+});
+
+/** Loose check for an invoice read from a backup file: the fields the app reads without a fallback. */
+export function isStoredInvoice(value: unknown): boolean {
+  return storedInvoiceSchema.safeParse(value).success;
+}
+
+/** Where invoices live, for whole-app backups. */
+export const invoiceBackupCollection: BackupCollection = {
+  key: STORAGE_KEY,
+  label: "invoices",
+  isItem: isStoredInvoice,
+};
 
 export function saveInvoiceToArray(invoiceData: InvoiceFormData): boolean {
   return saveItemToArray(STORAGE_KEY, invoiceData, isInvoiceValid);

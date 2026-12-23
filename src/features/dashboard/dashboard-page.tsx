@@ -1,14 +1,18 @@
 import {
   Button,
+  DownloadIcon,
   EmptyState,
   FileTextIcon,
   PlusIcon,
   ReceiptIcon,
   Surface,
+  UploadIcon,
+  useToast,
   WarningCircleIcon,
 } from "@irshadnazree/just-things-ui";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 
 import {
   DocumentListItem,
@@ -17,6 +21,8 @@ import {
 import { StatsCard } from "@/features/dashboard/components/StatsCard";
 import { TabFilter } from "@/features/dashboard/components/TabFilter";
 import { PageHeader } from "@/shared/components/page-header";
+import type { RestoreResult } from "@/shared/lib/backup";
+import { readJsonFile } from "@/shared/lib/utils";
 
 /** A saved invoice or quotation as the dashboard lists it. */
 export type DashboardDocument = {
@@ -44,13 +50,37 @@ export type LoadDashboardDocuments = () => Promise<{
   quotations: Array<DashboardDocument>;
 }>;
 
+/** Whole-app backup: download every document as one file, or merge one back in. */
+export type DashboardBackup = {
+  /** Downloads the backup file and returns how many documents it holds */
+  download: () => number;
+  /** Merges a parsed backup file into storage; throws with a message for the user */
+  restore: (data: unknown) => RestoreResult;
+};
+
+function plural(count: number, noun: string) {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+function describeRestore({ added, updated, unchanged }: RestoreResult) {
+  const parts = [`${added} added`, `${updated} updated`];
+  if (unchanged > 0) {
+    parts.push(`${unchanged} already up to date`);
+  }
+  return parts.join(", ");
+}
+
 /** Counts, recent documents and shortcuts to create an invoice or quotation. */
 export function DashboardPage({
   loadDocuments,
+  backup,
 }: {
   loadDocuments: LoadDashboardDocuments;
+  backup: DashboardBackup;
 }) {
   const navigate = useNavigate();
+  const toast = useToast();
+  const restoreInputRef = useRef<HTMLInputElement>(null);
 
   const [invoices, setInvoices] = useState<Array<DashboardDocument>>([]);
   const [quotations, setQuotations] = useState<Array<DashboardDocument>>([]);
@@ -133,6 +163,42 @@ export function DashboardPage({
     setIsLoading(true);
     setError(null);
     void loadData();
+  };
+
+  const handleDownloadBackup = () => {
+    try {
+      const count = backup.download();
+      toast.success("Backup downloaded", {
+        description: `${plural(count, "document")}. Keep the file somewhere safe, away from this browser.`,
+      });
+    } catch (downloadError) {
+      console.error("Failed to create backup:", downloadError);
+      toast.error("Couldn't create the backup");
+    }
+  };
+
+  const handleRestoreFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+
+    try {
+      const result = backup.restore(await readJsonFile(file));
+      toast.success("Backup restored", {
+        description: describeRestore(result),
+      });
+      setError(null);
+      void loadData();
+    } catch (restoreError) {
+      toast.error("Couldn't restore the backup", {
+        description:
+          restoreError instanceof Error
+            ? restoreError.message
+            : "The file could not be read.",
+      });
+    }
   };
 
   const isEmpty = !isLoading && !error && !hasDocuments;
@@ -248,6 +314,40 @@ export function DashboardPage({
           </div>
         </section>
       )}
+
+      <section className="flex flex-col gap-3">
+        <h2 className="jt-label">Backup</h2>
+        <Surface className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="jt-muted text-sm">
+            Your documents are stored only in this browser, and clearing its
+            data deletes them. Invoices and business records must be kept for 7
+            years, so download a backup regularly and keep it somewhere safe.
+            Restoring adds the documents from a backup without deleting any.
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <Button onClick={() => restoreInputRef.current?.click()}>
+              <UploadIcon size={16} />
+              Restore
+            </Button>
+            <input
+              accept="application/json,.json"
+              aria-label="Restore from a backup file"
+              className="hidden"
+              onChange={(event) => void handleRestoreFile(event)}
+              ref={restoreInputRef}
+              type="file"
+            />
+            <Button
+              disabled={isLoading || !hasDocuments}
+              onClick={handleDownloadBackup}
+              variant="primary"
+            >
+              <DownloadIcon size={16} />
+              Download backup
+            </Button>
+          </div>
+        </Surface>
+      </section>
     </div>
   );
 }

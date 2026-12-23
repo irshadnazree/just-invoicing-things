@@ -16,7 +16,7 @@ Create, read and update quotations and invoices through the page API instead of 
 - `src/routes/`: file-based routes (TanStack Router). Keep them thin: define the route and render a feature page; the dashboard route also maps invoices and quotations into `DashboardDocument`s.
 - `src/features/<feature>/`: one folder per product area (`dashboard`, `invoice`, `quotation`) with its pages, store, types, storage and logic side by side, plus a `components/` subfolder for its editor sections.
 - `src/shared/components/`: UI used by more than one feature: navbar, footer, page header, save status, not-found page, `use-navigation-warning`, the list views in `history/`, the `LineItemEditor`, and the printed-document parts in `document/` (`DocumentPreviewPage`, `DocumentItemRow`, `DocumentTotalRow`).
-- `src/shared/lib/`: non-UI helpers used by more than one feature: `utils` (`cn`, currency formatting, totals, JSON export, print file names), `print`, `date-input`, `id-helpers`, `storage-helpers` and `types`.
+- `src/shared/lib/`: non-UI helpers used by more than one feature: `utils` (`cn`, currency formatting, totals, JSON export, print file names), `print`, `date-input`, `id-helpers`, `storage-helpers`, `backup` (whole-app backup file and merge-restore; each feature's `storage.ts` exports its `BackupCollection`) and `types`.
 - `src/agent/`: the scripting API and WebMCP tools.
 - Tests live in a `__tests__/` folder next to the code they cover.
 - Dependency direction: `routes/` → `features/*` → `shared/`, and `agent/` → `features/*` + `shared/`. Features never import each other, and `shared/` imports neither features nor `agent/`. When a module gains a second feature as a user, move it into `shared/`.

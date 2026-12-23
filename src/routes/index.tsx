@@ -3,17 +3,44 @@ import { useCallback } from "react";
 
 import { DashboardPage } from "@/features/dashboard/dashboard-page";
 import type {
+  DashboardBackup,
   DashboardDocument,
   LoadDashboardDocuments,
 } from "@/features/dashboard/dashboard-page";
+import { invoiceBackupCollection } from "@/features/invoice/storage";
 import { useInvoiceStore } from "@/features/invoice/store";
 import type { InvoiceFormData } from "@/features/invoice/types";
+import { quotationBackupCollection } from "@/features/quotation/storage";
 import { useQuotationStore } from "@/features/quotation/store";
 import type { QuotationFormData } from "@/features/quotation/types";
+import { downloadBackup, restoreBackup } from "@/shared/lib/backup";
 import {
   calculateInvoiceTotal,
   calculateQuotationTotal,
 } from "@/shared/lib/utils";
+
+const BACKUP_COLLECTIONS = [invoiceBackupCollection, quotationBackupCollection];
+
+// WARNING: An editor still holding its old copy would autosave it over the restored one.
+function reloadOpenDocuments() {
+  const invoiceStore = useInvoiceStore.getState();
+  if (invoiceStore.formData.id) {
+    invoiceStore.loadInvoice(invoiceStore.formData.id);
+  }
+  const quotationStore = useQuotationStore.getState();
+  if (quotationStore.formData.id) {
+    quotationStore.loadQuotation(quotationStore.formData.id);
+  }
+}
+
+const backup: DashboardBackup = {
+  download: () => downloadBackup(BACKUP_COLLECTIONS),
+  restore: (data) => {
+    const result = restoreBackup(data, BACKUP_COLLECTIONS);
+    reloadOpenDocuments();
+    return result;
+  },
+};
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -64,5 +91,5 @@ function Dashboard() {
     [getAllInvoicesAsync, getAllQuotationsAsync]
   );
 
-  return <DashboardPage loadDocuments={loadDocuments} />;
+  return <DashboardPage backup={backup} loadDocuments={loadDocuments} />;
 }

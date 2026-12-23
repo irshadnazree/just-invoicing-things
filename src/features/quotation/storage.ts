@@ -1,4 +1,7 @@
+import { z } from "zod";
+
 import type { QuotationFormData } from "@/features/quotation/types";
+import type { BackupCollection } from "@/shared/lib/backup";
 import {
   generateRandomString,
   getNextDisplayId,
@@ -61,6 +64,44 @@ export function isQuotationValid(quotationData: QuotationFormData): boolean {
 
   return hasQuotationId && hasProjectTitle;
 }
+
+const storedCompanySchema = z.looseObject({ company: z.string() });
+
+const storedLineItemSchema = z.looseObject({
+  name: z.string(),
+  details: z.array(z.string()),
+  quantity: z.number(),
+  rate: z.number(),
+  currency: z.string().optional(),
+});
+
+const storedQuotationSchema = z.looseObject({
+  quotationId: z.string(),
+  quotationDate: z.string(),
+  bankAccount: z.string(),
+  projectTitle: z.string(),
+  paymentType: z.string(),
+  quotationFrom: storedCompanySchema,
+  quotationFor: storedCompanySchema,
+  items: z.array(storedLineItemSchema),
+  currency: z.string().optional(),
+  depositPercent: z.number().optional(),
+  hasSecondPayment: z.boolean().optional(),
+  secondPaymentPercent: z.number().optional(),
+  terms: z.array(z.string()),
+});
+
+/** Loose check for a quotation read from a backup file: the fields the app reads without a fallback. */
+export function isStoredQuotation(value: unknown): boolean {
+  return storedQuotationSchema.safeParse(value).success;
+}
+
+/** Where quotations live, for whole-app backups. */
+export const quotationBackupCollection: BackupCollection = {
+  key: STORAGE_KEY,
+  label: "quotations",
+  isItem: isStoredQuotation,
+};
 
 export function saveQuotationToArray(
   quotationData: QuotationFormData
