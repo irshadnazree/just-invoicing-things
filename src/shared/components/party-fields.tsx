@@ -28,12 +28,20 @@ type PartyFieldsProps = {
   label: string;
   party: CompanyInfo;
   onChange: (field: PartyKey, value: string) => void;
+  /** Adds the SST registration number, for the billing party of an invoice */
+  withSstNumber?: boolean;
 };
 
 /** A party's name, with its optional address, ID numbers and contact details folded away. */
-export function PartyFields({ label, party, onChange }: PartyFieldsProps) {
+export function PartyFields({
+  label,
+  party,
+  onChange,
+  withSstNumber = false,
+}: PartyFieldsProps) {
   const filled = [
     party.address,
+    withSstNumber ? party.sstNumber : "",
     ...DETAIL_FIELDS.map((field) => party[field.key]),
   ].filter((value) => value?.trim()).length;
 
@@ -70,6 +78,19 @@ export function PartyFields({ label, party, onChange }: PartyFieldsProps) {
                   />
                 </Field>
               ))}
+              {withSstNumber && (
+                <Field
+                  className="sm:col-span-2"
+                  description="Only if you are SST-registered. Tax fields appear once this is filled in."
+                  label="SST registration no."
+                >
+                  <Input
+                    inputClassName="jt-num"
+                    onValueChange={(value) => onChange("sstNumber", value)}
+                    value={party.sstNumber ?? ""}
+                  />
+                </Field>
+              )}
             </div>
           </AccordionPanel>
         </AccordionItem>

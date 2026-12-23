@@ -3,7 +3,12 @@ import { beforeEach, describe, expect, it } from "bun:test";
 import { initialFormData as initialInvoice } from "@/features/invoice/store";
 import { initialFormData as initialQuotation } from "@/features/quotation/store";
 
-import { listDocuments } from "../documents";
+import {
+  createInvoice,
+  getInvoiceDocument,
+  listDocuments,
+  updateDocument,
+} from "../documents";
 
 beforeEach(() => {
   localStorage.clear();
@@ -34,5 +39,44 @@ describe("listDocuments", () => {
       "recent",
       "restored",
     ]);
+  });
+});
+
+describe("SST", () => {
+  const items = [{ name: "Design", rate: 100 }];
+  const seller = { company: "Studio", sstNumber: "W10-1808-31000000" };
+
+  it("is refused for a seller without a registration number", () => {
+    for (const tax of [{ taxRate: 8 }, { taxExempt: true }]) {
+      expect(() =>
+        createInvoice({ invoiceFrom: "Studio", items, ...tax })
+      ).toThrow("Only an SST-registered business");
+    }
+    expect(listDocuments()).toEqual([]);
+  });
+
+  it("is added to a registered seller's total, and can be switched off", () => {
+    const { id } = createInvoice({ invoiceFrom: seller, items, taxRate: 8 });
+    expect(getInvoiceDocument(id)).toMatchObject({
+      totalExcludingTax: 100,
+      tax: 8,
+      total: 108,
+    });
+
+    updateDocument("invoice", id, { taxExempt: true });
+    expect(getInvoiceDocument(id)).toMatchObject({
+      taxExempt: true,
+      taxRate: null,
+      total: 100,
+    });
+
+    updateDocument("invoice", id, { taxRate: 6 });
+    expect(getInvoiceDocument(id)).toMatchObject({
+      taxExempt: false,
+      total: 106,
+    });
+
+    updateDocument("invoice", id, { invoiceFrom: "Studio" });
+    expect(getInvoiceDocument(id)).toMatchObject({ tax: 0, total: 100 });
   });
 });

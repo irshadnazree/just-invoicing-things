@@ -41,6 +41,7 @@ WRITE (returns the saved document's summary and totals)
   justInvoicingThings.createInvoice({
     invoiceTo: "Client Sdn Bhd", invoiceFrom: "My Studio", invoiceDate: "2026-12-15",
     invoiceId?: "INV-2026-007", bankAccount?: "...", reductionAmount?: 0,
+    taxRate?: 8, taxExempt?: true,   SST-registered sellers only (needs invoiceFrom.sstNumber)
     items: [{ name: "Design", details: ["Landing page"], code?: "D1", quantity: 1, rate: 2500 }]
   }, { open: "none" | "edit" | "preview" })
   justInvoicingThings.createQuotation({
@@ -210,6 +211,24 @@ const COMPANY_SCHEMA = {
   ],
 };
 
+const [NAME_SCHEMA, DETAILS_OBJECT_SCHEMA] = COMPANY_SCHEMA.oneOf;
+
+const SELLER_SCHEMA = {
+  oneOf: [
+    NAME_SCHEMA,
+    {
+      ...DETAILS_OBJECT_SCHEMA,
+      properties: {
+        ...DETAILS_OBJECT_SCHEMA.properties,
+        sstNumber: {
+          type: "string",
+          description: "SST registration number, only if registered",
+        },
+      },
+    },
+  ],
+};
+
 const DATE_SCHEMA = {
   type: "string",
   pattern: String.raw`^\d{4}-\d{2}-\d{2}$`,
@@ -250,7 +269,7 @@ const INVOICE_PROPERTIES = {
     description: "Invoice number; the next INV-YYYY-NNN when omitted",
   },
   invoiceDate: DATE_SCHEMA,
-  invoiceFrom: { ...COMPANY_SCHEMA, description: "Who is billing" },
+  invoiceFrom: { ...SELLER_SCHEMA, description: "Who is billing" },
   invoiceTo: { ...COMPANY_SCHEMA, description: "The client" },
   bankAccount: { type: "string" },
   currency: CURRENCY_SCHEMA,
@@ -258,6 +277,17 @@ const INVOICE_PROPERTIES = {
     type: "number",
     minimum: 0,
     description: "Discount taken off the subtotal",
+  },
+  taxRate: {
+    type: ["number", "null"],
+    minimum: 0,
+    maximum: 100,
+    description:
+      "SST percent, such as 8 or 6. Needs invoiceFrom.sstNumber; null removes it. Never set unless the user says so",
+  },
+  taxExempt: {
+    type: "boolean",
+    description: 'Prints "SST: Exempt". Needs invoiceFrom.sstNumber',
   },
   items: {
     type: "array",

@@ -73,6 +73,7 @@ const storedCompanySchema = z.looseObject({
   tin: z.string().optional(),
   email: z.string().optional(),
   phone: z.string().optional(),
+  sstNumber: z.string().optional(),
 });
 
 const storedLineItemSchema = z.looseObject({
@@ -93,6 +94,8 @@ const storedInvoiceSchema = z.looseObject({
   items: z.array(storedLineItemSchema),
   currency: z.string().optional(),
   reductionAmount: z.number().optional(),
+  taxRate: z.number().optional(),
+  taxExempt: z.boolean().optional(),
 });
 
 /** Loose check for an invoice read from a backup file: the fields the app reads without a fallback. */

@@ -178,6 +178,9 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
         ...jsonData,
         id: generateRandomString(10),
         items: jsonData.items ?? state.formData.items,
+        // WARNING: A file without tax fields must not inherit the open invoice's
+        taxRate: jsonData.taxRate,
+        taxExempt: jsonData.taxExempt,
         invoiceFrom: jsonData.invoiceFrom ?? state.formData.invoiceFrom,
         invoiceTo: jsonData.invoiceTo ?? state.formData.invoiceTo,
       };
@@ -283,6 +286,12 @@ export const useInvoiceCurrency = () =>
 
 export const useInvoiceReduction = () =>
   useInvoiceStore((state) => state.formData.reductionAmount);
+
+export const useInvoiceTaxRate = () =>
+  useInvoiceStore((state) => state.formData.taxRate);
+
+export const useInvoiceTaxExempt = () =>
+  useInvoiceStore((state) => state.formData.taxExempt);
 
 export const useInvoiceUpdateField = () =>
   useInvoiceStore((state) => state.updateField);

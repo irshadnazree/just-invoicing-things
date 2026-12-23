@@ -6,6 +6,7 @@ export function PartyDetails({ party }: { party: CompanyInfo }) {
   const lines = [
     ["Reg. No.", party.registrationNumber],
     ["TIN", party.tin],
+    ["SST No.", party.sstNumber],
     ["Email", party.email],
     ["Phone", party.phone],
   ] as const;

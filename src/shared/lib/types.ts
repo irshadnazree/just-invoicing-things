@@ -8,4 +8,6 @@ export type CompanyInfo = {
   tin?: string;
   email?: string;
   phone?: string;
+  /** SST registration number, on the billing party of an invoice only */
+  sstNumber?: string;
 };

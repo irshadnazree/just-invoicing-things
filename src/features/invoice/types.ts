@@ -31,7 +31,12 @@ export type InvoiceFormData = {
   invoiceTo: CompanyInfo;
   items: Array<InvoiceLineItem>;
   currency: string;
+  /** The discount taken off the subtotal */
   reductionAmount: number;
+  /** SST rate in percent, set only by the user; ignored unless the seller is SST-registered */
+  taxRate?: number;
+  /** Prints "SST: Exempt" in place of a rate */
+  taxExempt?: boolean;
 };
 
 export type InvoiceStore = {

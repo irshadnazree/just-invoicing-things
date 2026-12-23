@@ -40,11 +40,43 @@ function calculateItemsTotal(items: Array<PricedItem>) {
   return items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
 }
 
-export function calculateInvoiceTotal(invoice: {
+type TaxableInvoice = {
   items: Array<PricedItem>;
   reductionAmount?: number;
-}) {
-  return calculateItemsTotal(invoice.items) - (invoice.reductionAmount || 0);
+  taxRate?: number | null;
+  taxExempt?: boolean;
+  invoiceFrom?: { sstNumber?: string };
+};
+
+/**
+ * An invoice's amounts. SST applies only when the billing party gave a registration number,
+ * because an unregistered business must not show tax; it is charged on the discounted amount.
+ */
+export function getInvoiceAmounts(invoice: TaxableInvoice) {
+  const subtotal = calculateItemsTotal(invoice.items);
+  const discount = invoice.reductionAmount || 0;
+  const excludingTax = subtotal - discount;
+  const registered = Boolean(invoice.invoiceFrom?.sstNumber?.trim());
+  const taxExempt = registered && invoice.taxExempt === true;
+  const taxRate = registered && !taxExempt ? (invoice.taxRate ?? null) : null;
+  const tax =
+    taxRate === null
+      ? 0
+      : roundToCents((Math.max(roundToCents(excludingTax), 0) * taxRate) / 100);
+  return {
+    subtotal,
+    discount,
+    excludingTax,
+    taxRate,
+    taxExempt,
+    showsTax: taxExempt || taxRate !== null,
+    tax,
+    total: taxRate === null ? excludingTax : roundToCents(excludingTax) + tax,
+  };
+}
+
+export function calculateInvoiceTotal(invoice: TaxableInvoice) {
+  return getInvoiceAmounts(invoice).total;
 }
 
 export function calculateQuotationTotal(quotation: {

@@ -7,18 +7,20 @@ import { DocumentPreviewPage } from "@/shared/components/document/document-previ
 import { DocumentTotalRow } from "@/shared/components/document/document-total-row";
 import { PartyDetails } from "@/shared/components/document/party-details";
 import { printWithTitle } from "@/shared/lib/print";
-import { formatDecimal, generatePrintFilename } from "@/shared/lib/utils";
+import {
+  formatDecimal,
+  generatePrintFilename,
+  getInvoiceAmounts,
+} from "@/shared/lib/utils";
 
 /** The printable invoice for whatever the invoice store holds. */
 export function InvoicePreviewPage() {
   const { formData } = useInvoiceStore();
   const navigate = useNavigate();
 
-  const subtotal = formData.items.reduce(
-    (sum, item) => sum + item.quantity * item.rate,
-    0
-  );
-  const total = subtotal - (formData.reductionAmount || 0);
+  const amounts = getInvoiceAmounts(formData);
+  const money = (value: number) =>
+    `${formData.currency} ${formatDecimal(value, 2)}`;
 
   function goBack() {
     void navigate({
@@ -128,18 +130,43 @@ export function InvoicePreviewPage() {
             <td className="py-5 sm:hidden" colSpan={3} />
           </tr>
 
+          {amounts.showsTax && (
+            <DocumentTotalRow
+              align="center"
+              label="Subtotal"
+              value={money(amounts.subtotal)}
+            />
+          )}
           <DocumentTotalRow
             align="center"
             boldLabel
-            label="Reductions"
-            value={`(${formData.currency} ${formatDecimal(formData.reductionAmount || 0, 2)})`}
+            label="Discount"
+            value={`(${money(amounts.discount)})`}
           />
+          {amounts.showsTax && (
+            <>
+              <DocumentTotalRow
+                align="center"
+                label="Excl. SST"
+                value={money(amounts.excludingTax)}
+              />
+              <DocumentTotalRow
+                align="center"
+                label={amounts.taxExempt ? "SST" : `SST (${amounts.taxRate}%)`}
+                value={amounts.taxExempt ? "Exempt" : money(amounts.tax)}
+              />
+            </>
+          )}
           <DocumentTotalRow
             align="center"
             boldLabel
             boldValue
-            label={`Total (${formData.currency})`}
-            value={`${formData.currency} ${formatDecimal(total, 2)}`}
+            label={
+              amounts.showsTax
+                ? "Total incl. SST"
+                : `Total (${formData.currency})`
+            }
+            value={money(amounts.total)}
           />
         </tfoot>
       </table>
@@ -147,7 +174,7 @@ export function InvoicePreviewPage() {
       <div className="p-4">
         <span className="font-bold">Total (in words) : </span>
         <span className="capitalize">
-          {numberToWords(total, formData.currency)}
+          {numberToWords(amounts.total, formData.currency)}
         </span>
       </div>
     </DocumentPreviewPage>

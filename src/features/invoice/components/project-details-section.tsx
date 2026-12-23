@@ -59,6 +59,7 @@ function ProjectDetailsSectionComponent({
               onUpdateNestedField("invoiceFrom", field, value)
             }
             party={invoiceFrom}
+            withSstNumber
           />
           <PartyFields
             label="Billed to"

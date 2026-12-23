@@ -51,16 +51,19 @@ Invoice (needs `invoiceTo` or at least one item):
 {
   invoiceId: "INV-2026-007",        // optional; next INV-YYYY-NNN when omitted
   invoiceDate: "2026-12-15",
-  invoiceFrom: "My Studio",          // who is billing
+  invoiceFrom: "My Studio",          // who is billing; may carry sstNumber
   invoiceTo: "Client Sdn Bhd",       // the client
   bankAccount: "Maybank 1234567890", // optional, printed on the invoice
   currency: "RM",                    // optional; RM is the only currency
   reductionAmount: 0,                // discount taken off the subtotal, >= 0
+  taxRate: 8,                        // SST %, only with invoiceFrom.sstNumber; see "SST" below
   items: [{ name: "Design", details: ["Landing page"], code: "D1", quantity: 1, rate: 2500 }]
 }
 ```
 
 Item fields: `name` and `rate` are required; `details` (bullet lines, default `[]`), `code` (default `""`) and `quantity` (default `1`, >= 0) are optional.
+
+SST: leave it out unless the user says their business is SST-registered (most small businesses are not, and an unregistered one must not show tax). A registered seller has `invoiceFrom: { company, sstNumber }` and then one of `taxRate` (percent, such as 8 or 6; `null` removes it) or `taxExempt: true`. Never choose a rate yourself. SST is charged on the discounted subtotal. Without an `sstNumber`, `taxRate` and `taxExempt` are rejected. Invoices only.
 
 Quotation (needs `projectTitle`):
 
@@ -82,7 +85,7 @@ Quotation (needs `projectTitle`):
 }
 ```
 
-Quotation totals, deposits, second payments and final payments are returned as maps keyed by currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`), which today always have the single key `"RM"`. Invoice results carry `subtotal`, `reduction` and `total`. Amounts are rounded to 2 decimals the same way the printed document shows them.
+Quotation totals, deposits, second payments and final payments are returned as maps keyed by currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`), which today always have the single key `"RM"`. Invoice results carry `subtotal`, `reduction`, `totalExcludingTax`, `taxRate` (`null` when none), `taxExempt`, `tax` and `total` (including SST). Amounts are rounded to 2 decimals the same way the printed document shows them.
 
 ## Storage
 
