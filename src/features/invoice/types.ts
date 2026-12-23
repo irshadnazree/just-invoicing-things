@@ -9,6 +9,14 @@ export type InvoiceLineItem = {
   currency: string;
 };
 
+/** Proof of payment issued against an invoice */
+export type InvoiceReceipt = {
+  number: string;
+  /** `YYYY-MM-DD` */
+  date: string;
+  method: string;
+};
+
 export type InvoiceListItem = {
   id: string;
   invoiceId: string;
@@ -18,6 +26,8 @@ export type InvoiceListItem = {
   currency: string;
   createdAt: string;
   updatedAt: string;
+  documentType?: InvoiceFormData["documentType"];
+  status?: InvoiceFormData["status"];
 };
 
 export type InvoiceFormData = {
@@ -40,6 +50,19 @@ export type InvoiceFormData = {
   taxRate?: number;
   /** Prints "SST: Exempt" in place of a rate */
   taxExempt?: boolean;
+  /** Absent for an ordinary invoice */
+  documentType?: "credit-note" | "debit-note";
+  /** Number of the invoice a credit or debit note corrects */
+  originalInvoiceId?: string;
+  /** Absent while a draft. Issued and cancelled documents can't be edited. */
+  status?: "issued" | "cancelled";
+  /** Number of the cancelled invoice this one replaces */
+  replaces?: string;
+  /** Number of the invoice that replaced this cancelled one */
+  replacedBy?: string;
+  receipt?: InvoiceReceipt;
+  /** The ID LHDN's MyInvois gave this document, printed when filled */
+  einvoiceId?: string;
 };
 
 export type InvoiceStore = {

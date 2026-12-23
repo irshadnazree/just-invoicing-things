@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 
+import { issueInvoice } from "@/features/invoice/lifecycle";
 import { initialFormData as initialInvoice } from "@/features/invoice/store";
 import { initialFormData as initialQuotation } from "@/features/quotation/store";
 
@@ -79,6 +80,30 @@ describe("SST", () => {
 
     updateDocument("invoice", id, { invoiceFrom: "Studio" });
     expect(getInvoiceDocument(id)).toMatchObject({ tax: 0, total: 100 });
+  });
+});
+
+describe("issued invoices and notes", () => {
+  it("numbers a credit note in its own series and reports it as a draft", () => {
+    createInvoice({ invoiceTo: "Client" });
+    const note = createInvoice({
+      invoiceTo: "Client",
+      documentType: "credit-note",
+      status: "issued",
+    });
+
+    expect(note.invoiceId).toStartWith("CRN-");
+    expect(note.status).toBeUndefined();
+    expect(getInvoiceDocument(note.id).status).toBe("draft");
+  });
+
+  it("refuses to change an issued invoice", () => {
+    const invoice = createInvoice({ invoiceTo: "Client" });
+    issueInvoice(invoice.id);
+
+    expect(() =>
+      updateDocument("invoice", invoice.id, { bankAccount: "1" })
+    ).toThrow("is issued");
   });
 });
 

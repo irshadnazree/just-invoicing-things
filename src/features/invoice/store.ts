@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import { copyAsDraft } from "@/features/invoice/drafts";
 import {
   deleteInvoicesFromStorage,
   findInvoiceById,
@@ -183,6 +184,14 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
         taxExempt: jsonData.taxExempt,
         dueDate: jsonData.dueDate,
         paymentTerms: jsonData.paymentTerms,
+        documentType: jsonData.documentType,
+        originalInvoiceId: jsonData.originalInvoiceId,
+        einvoiceId: undefined,
+        // WARNING: An imported file is a new draft, so it carries no issue, receipt or replacement
+        status: undefined,
+        receipt: undefined,
+        replaces: undefined,
+        replacedBy: undefined,
         invoiceFrom: jsonData.invoiceFrom ?? state.formData.invoiceFrom,
         invoiceTo: jsonData.invoiceTo ?? state.formData.invoiceTo,
       };
@@ -217,6 +226,10 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
   saveInvoice: () => {
     const formData = get().formData;
     if (formData.id) {
+      // WARNING: An issued document only changes through lifecycle.ts, never from an editor's copy
+      if (findInvoiceById(formData.id)?.status) {
+        return true;
+      }
       return saveInvoiceToArray(formData);
     }
     return false;
@@ -243,13 +256,9 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
     const invoice = findInvoiceById(id);
 
     if (invoice) {
-      const duplicatedInvoice = {
-        ...invoice,
-        id: generateRandomString(10),
-        invoiceId: getNextInvoiceId(),
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+      const duplicatedInvoice = copyAsDraft(invoice, {
+        invoiceId: getNextInvoiceId(invoice.documentType),
+      });
 
       if (!saveInvoiceToArray(duplicatedInvoice)) {
         return null;

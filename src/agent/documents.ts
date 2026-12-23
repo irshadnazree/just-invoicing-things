@@ -117,6 +117,15 @@ const invoiceInput = z
     reductionAmount: amount.min(0).optional(),
     taxRate: percent.nullable().optional(),
     taxExempt: z.boolean().optional(),
+    documentType: z.enum(["credit-note", "debit-note"]).optional(),
+    originalInvoiceId: z.string().optional(),
+    einvoiceId: z.string().optional(),
+    status: z.string().optional(),
+    replaces: z.string().optional(),
+    replacedBy: z.string().optional(),
+    receipt: z
+      .object({ number: z.string(), date: z.string(), method: z.string() })
+      .optional(),
     items: z.array(invoiceItem).optional(),
   })
   .strict();
@@ -220,6 +229,10 @@ function applyInvoice(
     items,
     taxRate,
     taxExempt,
+    status: _status,
+    replaces: _replaces,
+    replacedBy: _replacedBy,
+    receipt: _receipt,
     ...fields
   } = parse(invoiceInput, raw, label);
   const next: InvoiceFormData = {
@@ -321,6 +334,9 @@ function invoiceSummary(invoice: InvoiceFormData) {
     kind: "invoice" as const,
     id: invoice.id,
     number: invoice.invoiceId,
+    documentType: invoice.documentType ?? "invoice",
+    status: invoice.status ?? "draft",
+    receiptNumber: invoice.receipt?.number,
     date: invoice.invoiceDate,
     from: invoice.invoiceFrom.company,
     to: invoice.invoiceTo.company,
@@ -494,6 +510,11 @@ export function updateDocument(
     const existing = findInvoice(key);
     if (!existing) {
       throw notFound(kind, key);
+    }
+    if (existing.status) {
+      throw new Error(
+        `${existing.invoiceId} is ${existing.status} and can't be edited. Only the user can cancel, replace or correct it, in the app.`
+      );
     }
     return persistInvoice(applyInvoice(existing, patch, "patch"));
   }

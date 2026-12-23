@@ -34,6 +34,9 @@ export type DashboardDocument = {
   total: number;
   type: "invoice" | "quotation";
   updatedAt: string;
+  /** What to call it when that isn't just its type, such as "Credit note" */
+  typeName?: string;
+  status?: "issued" | "cancelled";
 };
 
 const TABS = [
@@ -304,6 +307,8 @@ export function DashboardPage({
                   total={doc.total}
                   type={doc.type}
                   updatedAt={doc.updatedAt}
+                  typeName={doc.typeName}
+                  status={doc.status}
                 />
               ))
             ) : (

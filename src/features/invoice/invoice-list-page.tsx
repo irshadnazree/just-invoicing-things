@@ -4,6 +4,7 @@ import {
   Input,
   ReceiptIcon,
   Spinner,
+  Tag,
   TrashIcon,
 } from "@irshadnazree/just-things-ui";
 import { useRouter } from "@tanstack/react-router";
@@ -11,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { generateId } from "@/features/invoice/storage";
 import { initialFormData, useInvoiceStore } from "@/features/invoice/store";
+import { documentName } from "@/features/invoice/titles";
 import type {
   InvoiceFormData,
   InvoiceListItem,
@@ -54,6 +56,8 @@ export function InvoiceListPage() {
           currency: invoice.currency || "RM",
           createdAt: invoice.createdAt,
           updatedAt: invoice.updatedAt,
+          documentType: invoice.documentType,
+          status: invoice.status,
         } satisfies InvoiceListItem;
       }),
     [invoices]
@@ -123,8 +127,21 @@ export function InvoiceListPage() {
       label: "Client",
       cellClassName: "min-w-0",
       renderCell: (invoice) => (
-        <span className="block truncate" title={invoice.invoiceFor}>
-          {invoice.invoiceFor}
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate" title={invoice.invoiceFor}>
+            {invoice.invoiceFor}
+          </span>
+          {invoice.documentType && (
+            <Tag className="shrink-0">{documentName(invoice.documentType)}</Tag>
+          )}
+          {invoice.status && (
+            <Tag
+              className="shrink-0"
+              tone={invoice.status === "issued" ? "good" : "bad"}
+            >
+              {invoice.status === "issued" ? "Issued" : "Cancelled"}
+            </Tag>
+          )}
         </span>
       ),
     },
@@ -142,6 +159,13 @@ export function InvoiceListPage() {
   function handleSearch(value: string) {
     setSearchTerm(value);
     setSelectedInvoices(new Set());
+  }
+
+  function deleteWarning(ids: Iterable<string>) {
+    const idSet = new Set(ids);
+    return invoices.some((invoice) => idSet.has(invoice.id) && invoice.status)
+      ? "Issued and cancelled invoices are records you must keep for 7 years. Download a backup first. This can't be undone."
+      : "This can't be undone.";
   }
 
   function cancelDelete() {
@@ -203,7 +227,7 @@ export function InvoiceListPage() {
     <section className="flex flex-col gap-6">
       <ConfirmDialog
         confirmLabel="Delete"
-        description="This can't be undone."
+        description={deleteWarning(pendingDeleteId ? [pendingDeleteId] : [])}
         onConfirm={confirmDelete}
         onCancel={cancelDelete}
         open={pendingDeleteId !== null}
@@ -213,7 +237,7 @@ export function InvoiceListPage() {
 
       <ConfirmDialog
         confirmLabel={`Delete ${selectedInvoices.size}`}
-        description="This can't be undone."
+        description={deleteWarning(selectedInvoices)}
         onConfirm={confirmBulkDelete}
         onCancel={cancelBulkDelete}
         open={pendingBulkDelete}

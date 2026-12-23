@@ -43,6 +43,7 @@ WRITE (returns the saved document's summary and totals)
     invoiceId?: "INV-2026-007", bankAccount?: "...", reductionAmount?: 0,
     dueDate?: "2026-12-29", paymentTerms?: "Payment within 14 days",
     taxRate?: 8, taxExempt?: true,   SST-registered sellers only (needs invoiceFrom.sstNumber)
+    documentType?: "credit-note" | "debit-note", originalInvoiceId?: "INV-2026-001", einvoiceId?: "...",
     items: [{ name: "Design", details: ["Landing page"], code?: "D1", quantity: 1, rate: 2500 }]
   }, { open: "none" | "edit" | "preview" })
   justInvoicingThings.createQuotation({
@@ -54,9 +55,11 @@ WRITE (returns the saved document's summary and totals)
     terms: ["Valid for 30 days"]
   }, { open })
   justInvoicingThings.update(kind, idOrNumber, patch, { open })   items/terms in a patch replace the whole list
+    An invoice with status "issued" or "cancelled" rejects updates. Issuing, cancelling, replacing and
+    recording payment are the user's actions in the app.
   justInvoicingThings.open(kind, idOrNumber, "edit" | "preview")
 
-Missing numbers continue from the highest INV-YYYY-NNN / QUO-YYYY-NNN used this year; dates default to today.
+Missing numbers continue from the highest INV- / CRN- / DBN- / QUO-YYYY-NNN used this year; dates default to today.
 Omitted quotation terms get one default term: the deposit is part payment. Pass terms: [] for none.
 Every amount is in Malaysian ringgit (RM); currency is optional and only "RM" or "MYR" is accepted.
 Companies may be a string or { company, address?, registrationNumber?, tin?, email?, phone? }; only filled
@@ -294,6 +297,19 @@ const INVOICE_PROPERTIES = {
     type: "boolean",
     description: 'Prints "SST: Exempt". Needs invoiceFrom.sstNumber',
   },
+  documentType: {
+    type: "string",
+    enum: ["credit-note", "debit-note"],
+    description: "Omit for an invoice",
+  },
+  originalInvoiceId: {
+    type: "string",
+    description: "Number of the invoice a credit or debit note corrects",
+  },
+  einvoiceId: {
+    type: "string",
+    description: "ID from LHDN's MyInvois. Never invent one",
+  },
   items: {
     type: "array",
     items: {
@@ -424,7 +440,7 @@ export const WEBMCP_TOOLS: ReadonlyArray<WebMcpTool> = [
   {
     name: "update_document",
     description:
-      "Change fields of a saved invoice or quotation. `patch` takes the same fields as create_invoice or create_quotation; a given items or terms list replaces the old one.",
+      "Change fields of a saved invoice or quotation. `patch` takes the same fields as create_invoice or create_quotation; a given items or terms list replaces the old one. Issued and cancelled invoices can't be changed.",
     inputSchema: {
       type: "object",
       properties: {

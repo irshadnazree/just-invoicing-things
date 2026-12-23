@@ -3,6 +3,7 @@ import { memo } from "react";
 
 import { isInvoiceNumberTaken } from "@/features/invoice/storage";
 import { useInvoiceData } from "@/features/invoice/store";
+import { documentName } from "@/features/invoice/titles";
 import type { InvoiceStore } from "@/features/invoice/types";
 import { SectionHeading } from "@/shared/components/page-header";
 import { PartyFields } from "@/shared/components/party-fields";
@@ -20,19 +21,20 @@ function ProjectDetailsSectionComponent({
   const formData = useInvoiceData();
   const { invoiceId, invoiceDate, bankAccount, invoiceFrom, invoiceTo } =
     formData;
+  const name = documentName(formData.documentType);
 
   return (
     <>
       <section className="flex flex-col gap-4">
-        <SectionHeading>Invoice details</SectionHeading>
+        <SectionHeading>{name} details</SectionHeading>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <Field
             error={
               isInvoiceNumberTaken(invoiceId, formData.id)
-                ? "Another invoice already uses this number. Each invoice needs its own."
+                ? "Another document already uses this number. Each one needs its own."
                 : undefined
             }
-            label="Invoice no."
+            label={`${name} no.`}
             required
           >
             <Input
@@ -42,7 +44,7 @@ function ProjectDetailsSectionComponent({
               value={invoiceId}
             />
           </Field>
-          <Field label="Invoice date">
+          <Field label={`${name} date`}>
             <Input
               onClick={openDatePicker}
               onValueChange={(value) => onUpdateField("invoiceDate", value)}
@@ -63,6 +65,24 @@ function ProjectDetailsSectionComponent({
               onValueChange={(value) => onUpdateField("paymentTerms", value)}
               placeholder="e.g. Payment within 14 days"
               value={formData.paymentTerms ?? ""}
+            />
+          </Field>
+          {formData.documentType && (
+            <Field label="Original invoice no.">
+              <Input
+                inputClassName="jt-num"
+                onValueChange={(value) =>
+                  onUpdateField("originalInvoiceId", value)
+                }
+                value={formData.originalInvoiceId ?? ""}
+              />
+            </Field>
+          )}
+          <Field label="e-Invoice ID from MyInvois (optional)">
+            <Input
+              inputClassName="jt-num"
+              onValueChange={(value) => onUpdateField("einvoiceId", value)}
+              value={formData.einvoiceId ?? ""}
             />
           </Field>
           <Field className="xl:col-span-2" label="Bank account number">

@@ -43,7 +43,7 @@ Registered on every page through `document.modelContext` (falling back to the le
 
 ## Input shapes
 
-Dates are `YYYY-MM-DD`, must be real calendar dates (`2026-02-30` is rejected) and default to today. A missing number continues from the highest `INV-YYYY-NNN` / `QUO-YYYY-NNN` already used this year. A company is a name string or `{ company, address?, registrationNumber?, tin?, email?, phone? }` (`registrationNumber` is the BRN, NRIC or passport number); only the filled details are printed, and in an `update` patch a given company replaces that whole party, details included. Every amount is in Malaysian ringgit: `currency` is optional and accepts only `"RM"` (or its alias `"MYR"`); other currencies are rejected. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored, and a blank `""` currency or payment type counts as unset).
+Dates are `YYYY-MM-DD`, must be real calendar dates (`2026-02-30` is rejected) and default to today. A missing number continues from the highest `INV-YYYY-NNN` / `QUO-YYYY-NNN` already used this year (credit and debit notes have their own `CRN-` and `DBN-` series). A company is a name string or `{ company, address?, registrationNumber?, tin?, email?, phone? }` (`registrationNumber` is the BRN, NRIC or passport number); only the filled details are printed, and in an `update` patch a given company replaces that whole party, details included. Every amount is in Malaysian ringgit: `currency` is optional and accepts only `"RM"` (or its alias `"MYR"`); other currencies are rejected. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored, and a blank `""` currency or payment type counts as unset).
 
 Invoice (needs `invoiceTo` or at least one item):
 
@@ -59,6 +59,9 @@ Invoice (needs `invoiceTo` or at least one item):
   currency: "RM",                    // optional; RM is the only currency
   reductionAmount: 0,                // discount taken off the subtotal, >= 0
   taxRate: 8,                        // SST %, only with invoiceFrom.sstNumber; see "SST" below
+  documentType: "credit-note",       // or "debit-note"; omit for an invoice
+  originalInvoiceId: "INV-2026-001", // the invoice a note corrects
+  einvoiceId: "...",                 // ID from LHDN's MyInvois, printed; never invent one
   items: [{ name: "Design", details: ["Landing page"], code: "D1", quantity: 1, rate: 2500 }]
 }
 ```
@@ -66,6 +69,10 @@ Invoice (needs `invoiceTo` or at least one item):
 Item fields: `name` and `rate` are required; `details` (bullet lines, default `[]`), `code` (default `""`) and `quantity` (default `1`, >= 0) are optional.
 
 SST: leave it out unless the user says their business is SST-registered (most small businesses are not, and an unregistered one must not show tax). A registered seller has `invoiceFrom: { company, sstNumber }` and then one of `taxRate` (percent, such as 8 or 6; `null` removes it) or `taxExempt: true`. Never choose a rate yourself. SST is charged on the discounted subtotal. Without an `sstNumber`, `taxRate` and `taxExempt` are rejected. Invoices only.
+
+### Issued, cancelled and paid invoices
+
+In the app the user can mark an invoice (or note) as issued, cancel it, cancel and replace it, raise a credit or debit note, and record its payment, which creates an `RCT-YYYY-NNN` receipt. The API can't do any of these. Every invoice result carries `documentType` (`"invoice"`, `"credit-note"` or `"debit-note"`), `status` (`"draft"`, `"issued"` or `"cancelled"`) and `receiptNumber` when paid. `update` throws for an issued or cancelled document. `status`, `replaces`, `replacedBy` and `receipt` in input are ignored, so an exported file is still valid and always becomes a new draft.
 
 Quotation (needs `projectTitle`):
 
@@ -115,3 +122,4 @@ There is no PDF API: PDFs come from printing the preview page, which has A4 prin
 - `/quotation`, `/invoice`: searchable lists.
 - `/quotation/new`, `/invoice/new`: empty editors. `/quotation/<id>`, `/invoice/<id>`: edit a saved document (the `editPath` in API results).
 - `/quotation/preview`, `/invoice/preview`: print previews.
+- `/invoice/receipt`: the receipt of the paid invoice last opened in this tab.

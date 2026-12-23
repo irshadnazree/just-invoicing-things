@@ -15,14 +15,35 @@ import {
 
 const STORAGE_KEY = "invoices";
 const currentYear = new Date().getFullYear();
-const DEFAULT_INVOICE_ID = `INV-${currentYear}-001`;
 
-/** The next unused invoice number this year, such as `INV-2026-004`. */
-export function getNextInvoiceId(): string {
+const NUMBER_PREFIXES = {
+  "credit-note": "CRN",
+  "debit-note": "DBN",
+} as const;
+
+/**
+ * The next unused number this year, such as `INV-2026-004`. Credit and debit notes each have
+ * their own `CRN-` and `DBN-` series.
+ */
+export function getNextInvoiceId(
+  documentType?: InvoiceFormData["documentType"]
+): string {
+  const prefix = documentType ? NUMBER_PREFIXES[documentType] : "INV";
+  return getNextDisplayId(
+    loadInvoicesFromStorage().filter(
+      (invoice) => invoice.documentType === documentType
+    ),
+    (invoice) => invoice.invoiceId,
+    `${prefix}-${currentYear}-001`
+  );
+}
+
+/** The next unused receipt number this year, such as `RCT-2026-002`. */
+export function getNextReceiptNumber(): string {
   return getNextDisplayId(
     loadInvoicesFromStorage(),
-    (invoice) => invoice.invoiceId,
-    DEFAULT_INVOICE_ID
+    (invoice) => invoice.receipt?.number ?? "",
+    `RCT-${currentYear}-001`
   );
 }
 
@@ -44,7 +65,7 @@ export function generateId(formData: InvoiceFormData): InvoiceFormData {
   return {
     ...formData,
     id: formData.id || generateRandomString(10),
-    invoiceId: formData.invoiceId || getNextInvoiceId(),
+    invoiceId: formData.invoiceId || getNextInvoiceId(formData.documentType),
     invoiceDate: formData.invoiceDate || today,
   };
 }
@@ -110,6 +131,19 @@ const storedInvoiceSchema = z.looseObject({
   taxExempt: z.boolean().optional(),
   dueDate: z.string().optional(),
   paymentTerms: z.string().optional(),
+  documentType: z.enum(["credit-note", "debit-note"]).optional(),
+  originalInvoiceId: z.string().optional(),
+  status: z.enum(["issued", "cancelled"]).optional(),
+  replaces: z.string().optional(),
+  replacedBy: z.string().optional(),
+  receipt: z
+    .looseObject({
+      number: z.string(),
+      date: z.string(),
+      method: z.string(),
+    })
+    .optional(),
+  einvoiceId: z.string().optional(),
 });
 
 /** Loose check for an invoice read from a backup file: the fields the app reads without a fallback. */
