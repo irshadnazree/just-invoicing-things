@@ -12,6 +12,7 @@ import {
   useInvoiceFrom,
   useInvoiceItems,
   useInvoiceReduction,
+  useInvoiceStore,
   useInvoiceTaxExempt,
   useInvoiceTaxRate,
 } from "@/features/invoice/store";
@@ -105,6 +106,7 @@ export default function SummarySection({ onUpdateField }: SummarySectionProps) {
   const currency = useInvoiceCurrency();
   const reductionAmount = useInvoiceReduction();
   const items = useInvoiceItems();
+  const documentId = useInvoiceStore((state) => state.formData.id);
   const invoiceFrom = useInvoiceFrom();
   const taxRate = useInvoiceTaxRate();
   const taxExempt = useInvoiceTaxExempt();
@@ -125,6 +127,7 @@ export default function SummarySection({ onUpdateField }: SummarySectionProps) {
         <Field label="Discount">
           <NumberField
             format={MONEY_FORMAT}
+            min={0}
             onValueChange={(value) =>
               onUpdateField("reductionAmount", value ?? 0)
             }
@@ -132,7 +135,7 @@ export default function SummarySection({ onUpdateField }: SummarySectionProps) {
           />
         </Field>
         {invoiceFrom.sstNumber?.trim() && (
-          <TaxFields onUpdateField={onUpdateField} />
+          <TaxFields key={documentId} onUpdateField={onUpdateField} />
         )}
 
         <Surface className="flex flex-col gap-2 xl:col-span-2">
@@ -153,7 +156,7 @@ export default function SummarySection({ onUpdateField }: SummarySectionProps) {
           <div className="flex justify-between gap-4 border-line border-t pt-2 font-semibold text-lg">
             <span>
               Total ({currency}
-              {amounts.showsTax ? ", including SST" : ""})
+              {amounts.taxRate === null ? "" : ", including SST"})
             </span>
             <span className="jt-num">{money(amounts.total)}</span>
           </div>

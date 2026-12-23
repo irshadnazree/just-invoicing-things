@@ -170,8 +170,8 @@ export function QuotationPreviewPage() {
       title="Quotation preview"
     >
       <div className="border-black border-b-2 p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold text-2xl">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="wrap-anywhere font-bold text-2xl">
             {formData.projectTitle || "Quotation"}
           </h2>
           <div className="flex gap-2">
@@ -183,16 +183,16 @@ export function QuotationPreviewPage() {
       </div>
 
       <div className="border-black border-b-2">
-        <table className="w-full">
+        <table className="wrap-anywhere w-full table-fixed">
           <tbody>
             <tr className="border-black border-b">
-              <td className="border-black border-r p-3 max-sm:p-2">
+              <td className="border-black border-r p-3 max-sm:p-2 align-top">
                 <div className="text-sm">
                   <strong>Quotation No #</strong>
                 </div>
                 <div className="tabular-nums">{formData.quotationId}</div>
               </td>
-              <td className="border-black p-3 max-sm:p-2">
+              <td className="border-black p-3 max-sm:p-2 align-top">
                 <div className="text-sm">
                   <strong>Quotation Date</strong>
                 </div>
@@ -274,7 +274,7 @@ export function QuotationPreviewPage() {
 
       <div className="p-3 max-sm:p-2">
         <h3 className="mb-2 font-bold">Terms and Conditions</h3>
-        <ol className="space-y-1">
+        <ol className="wrap-anywhere space-y-1">
           {formData.terms.map((term, index) => (
             <li className="text-sm" key={`term-${index}`}>
               {index + 1}. {term}

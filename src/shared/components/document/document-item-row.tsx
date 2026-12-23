@@ -58,7 +58,12 @@ export function DocumentItemRow({
         {index + 1}
         {numberSuffix}
       </td>
-      <td className={cn("border-black border-r p-3 max-sm:p-2", verticalAlign)}>
+      <td
+        className={cn(
+          "wrap-anywhere border-black border-r p-3 max-sm:p-2",
+          verticalAlign
+        )}
+      >
         <span className={name === "bold" ? "mb-2 font-semibold" : "mb-2 block"}>
           {item.name}
         </span>

@@ -37,7 +37,7 @@ export function InvoiceSheet({ invoice }: { invoice: InvoiceFormData }) {
         <table className="w-full border-collapse">
           <tbody>
             <tr className="border-black border-b">
-              <td className="w-1/3 border-black align-top max-sm:block max-sm:w-full max-sm:border-b sm:border-r p-3 max-sm:p-2">
+              <td className="wrap-anywhere w-1/3 border-black align-top max-sm:block max-sm:w-full max-sm:border-b sm:border-r p-3 max-sm:p-2">
                 <div className="mb-4 font-bold">{title} Details</div>
                 <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1">
                   <div className="font-bold">{title} No #</div>
@@ -50,7 +50,7 @@ export function InvoiceSheet({ invoice }: { invoice: InvoiceFormData }) {
                 {references.map(([label, value]) =>
                   value?.trim() ? (
                     <div
-                      className="wrap-anywhere mb-2 flex flex-wrap gap-x-4 gap-y-1"
+                      className="mb-2 flex flex-wrap gap-x-4 gap-y-1"
                       key={label}
                     >
                       <div className="font-bold">{label}</div>
@@ -75,14 +75,14 @@ export function InvoiceSheet({ invoice }: { invoice: InvoiceFormData }) {
                   <div>{invoice.bankAccount}</div>
                 </div>
               </td>
-              <td className="w-1/3 border-black align-top max-sm:block max-sm:w-full max-sm:border-b sm:border-r p-3 max-sm:p-2">
+              <td className="wrap-anywhere w-1/3 border-black align-top max-sm:block max-sm:w-full max-sm:border-b sm:border-r p-3 max-sm:p-2">
                 <div className="mb-4 font-bold">Billed By</div>
                 <div className="mb-1 font-medium">
                   {invoice.invoiceFrom.company}
                 </div>
                 <PartyDetails party={invoice.invoiceFrom} />
               </td>
-              <td className="w-1/3 align-top max-sm:block max-sm:w-full p-3 max-sm:p-2">
+              <td className="wrap-anywhere w-1/3 align-top max-sm:block max-sm:w-full p-3 max-sm:p-2">
                 <div className="mb-4 font-bold">Billed To</div>
                 <div className="mb-1 font-medium">
                   {invoice.invoiceTo.company}
@@ -163,9 +163,9 @@ export function InvoiceSheet({ invoice }: { invoice: InvoiceFormData }) {
             boldLabel
             boldValue
             label={
-              amounts.showsTax
-                ? "Total incl. SST"
-                : `Total (${invoice.currency})`
+              amounts.taxRate === null
+                ? `Total (${invoice.currency})`
+                : "Total incl. SST"
             }
             value={money(amounts.total)}
           />
