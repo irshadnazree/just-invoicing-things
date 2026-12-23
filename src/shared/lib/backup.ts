@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { localDateStamp } from "@/shared/lib/date-input";
 import { exportJSON } from "@/shared/lib/utils";
 
 /** Format version of backup files. Bump it when the file's shape changes. */
@@ -33,6 +34,8 @@ export type BackupCollection = {
   /** Plural noun for messages, such as "invoices" */
   label: string;
   isItem: (value: unknown) => boolean;
+  /** Whether a more recently edited copy may replace the one here. Always, when omitted. */
+  canReplace?: (existing: unknown, incoming: unknown) => boolean;
 };
 
 export type RestoreResult = {
@@ -42,6 +45,8 @@ export type RestoreResult = {
   updated: number;
   /** Documents already here in the same or a newer version */
   unchanged: number;
+  /** Documents kept because the collection refused the backup's newer copy */
+  kept: number;
 };
 
 /** The part of `localStorage` a restore uses. */
@@ -59,12 +64,6 @@ function readRawList(storage: BackupStorage, key: string): Array<unknown> {
 function toTime(timestamp: string | undefined): number {
   const time = timestamp ? Date.parse(timestamp) : Number.NaN;
   return Number.isNaN(time) ? 0 : time;
-}
-
-function localDateStamp(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function readExportableItems(
@@ -135,6 +134,7 @@ function readBackupItems(
 function mergeItems(
   current: Array<unknown>,
   incoming: Array<StoredItem>,
+  canReplace: BackupCollection["canReplace"],
   result: RestoreResult
 ): Array<unknown> {
   const byId = new Map<string, StoredItem>();
@@ -153,11 +153,13 @@ function mergeItems(
     if (!existing) {
       byId.set(item.id, item);
       result.added++;
-    } else if (toTime(item.updatedAt) > toTime(existing.updatedAt)) {
+    } else if (toTime(item.updatedAt) <= toTime(existing.updatedAt)) {
+      result.unchanged++;
+    } else if (canReplace && !canReplace(existing, item)) {
+      result.kept++;
+    } else {
       byId.set(item.id, item);
       result.updated++;
-    } else {
-      result.unchanged++;
     }
   }
 
@@ -170,7 +172,7 @@ function mergeItems(
 /**
  * Merges a backup into storage. Nothing is deleted: documents missing here
  * are added, and a document already here is replaced only when the backup's
- * copy was edited more recently. Either every collection is written or none
+ * copy was edited more recently and its collection allows it. Either every collection is written or none
  * is. Throws an Error with a message fit to show the user.
  */
 export function restoreBackup(
@@ -208,12 +210,22 @@ export function restoreBackup(
     readBackupItems(parsed.data, collection)
   );
 
-  const result: RestoreResult = { added: 0, updated: 0, unchanged: 0 };
+  const result: RestoreResult = {
+    added: 0,
+    updated: 0,
+    unchanged: 0,
+    kept: 0,
+  };
   const writes = collections.map((collection, index) => ({
     key: collection.key,
     previous: storage.getItem(collection.key),
     next: JSON.stringify(
-      mergeItems(readRawList(storage, collection.key), incoming[index], result)
+      mergeItems(
+        readRawList(storage, collection.key),
+        incoming[index],
+        collection.canReplace,
+        result
+      )
     ),
   }));
 

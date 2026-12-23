@@ -17,6 +17,11 @@ import type {
 } from "@/features/quotation/types";
 import { generateRandomString } from "@/shared/lib/id-helpers";
 
+// WARNING: Legal wording, chosen from docs/research/legal-followup-deposits.md section 3.2 (option B)
+const DEFAULT_TERMS = [
+  "Any deposit is part payment of the total price and also secures your commitment to the project. It will be credited against the final invoice. If you cancel after accepting this quotation, we may keep a reasonable amount from the deposit to cover our loss, including work done and time reserved for you, and will refund the balance.",
+];
+
 export const initialFormData: QuotationFormData = {
   id: "",
   createdAt: "",
@@ -37,7 +42,7 @@ export const initialFormData: QuotationFormData = {
   depositPercent: 0,
   hasSecondPayment: false,
   secondPaymentPercent: 0,
-  terms: [],
+  terms: DEFAULT_TERMS,
 };
 
 export const useQuotationStore = create<QuotationStore>((set, get) => ({
@@ -243,6 +248,8 @@ export const useQuotationStore = create<QuotationStore>((set, get) => ({
         ...jsonData,
         id: generateRandomString(10),
         items: jsonData.items ?? state.formData.items,
+        // WARNING: A file without this must not inherit the open quotation's
+        validUntil: jsonData.validUntil,
         quotationFrom: jsonData.quotationFrom ?? state.formData.quotationFrom,
         quotationFor: jsonData.quotationFor ?? state.formData.quotationFor,
       };

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import { copyAsDraft, dropUnregisteredTax } from "@/features/invoice/drafts";
 import {
   deleteInvoicesFromStorage,
   findInvoiceById,
@@ -64,7 +65,7 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
       };
 
       return {
-        formData: updatedFormData,
+        formData: dropUnregisteredTax(updatedFormData),
       };
     }),
 
@@ -178,12 +179,25 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
         ...jsonData,
         id: generateRandomString(10),
         items: jsonData.items ?? state.formData.items,
+        // WARNING: A file without tax fields must not inherit the open invoice's
+        taxRate: jsonData.taxRate,
+        taxExempt: jsonData.taxExempt,
+        dueDate: jsonData.dueDate,
+        paymentTerms: jsonData.paymentTerms,
+        documentType: jsonData.documentType,
+        originalInvoiceId: jsonData.originalInvoiceId,
+        einvoiceId: undefined,
+        // WARNING: An imported file is a new draft, so it carries no issue, receipt or replacement
+        status: undefined,
+        receipt: undefined,
+        replaces: undefined,
+        replacedBy: undefined,
         invoiceFrom: jsonData.invoiceFrom ?? state.formData.invoiceFrom,
         invoiceTo: jsonData.invoiceTo ?? state.formData.invoiceTo,
       };
 
       return {
-        formData: updatedFormData,
+        formData: dropUnregisteredTax(updatedFormData),
       };
     });
   },
@@ -212,9 +226,22 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
   saveInvoice: () => {
     const formData = get().formData;
     if (formData.id) {
-      return saveInvoiceToArray(formData);
+      // WARNING: An issued document only changes through lifecycle.ts, never from an editor's copy
+      return !get().syncLockedInvoice() && saveInvoiceToArray(formData);
     }
     return false;
+  },
+
+  syncLockedInvoice: () => {
+    const { formData } = get();
+    const stored = findInvoiceById(formData.id);
+    if (!stored?.status) {
+      return false;
+    }
+    if (!formData.status || formData.updatedAt !== stored.updatedAt) {
+      set({ formData: stored });
+    }
+    return true;
   },
 
   loadInvoice: (id: string) => {
@@ -238,13 +265,9 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
     const invoice = findInvoiceById(id);
 
     if (invoice) {
-      const duplicatedInvoice = {
-        ...invoice,
-        id: generateRandomString(10),
-        invoiceId: getNextInvoiceId(),
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+      const duplicatedInvoice = copyAsDraft(invoice, {
+        invoiceId: getNextInvoiceId(invoice.documentType),
+      });
 
       if (!saveInvoiceToArray(duplicatedInvoice)) {
         return null;
@@ -283,6 +306,12 @@ export const useInvoiceCurrency = () =>
 
 export const useInvoiceReduction = () =>
   useInvoiceStore((state) => state.formData.reductionAmount);
+
+export const useInvoiceTaxRate = () =>
+  useInvoiceStore((state) => state.formData.taxRate);
+
+export const useInvoiceTaxExempt = () =>
+  useInvoiceStore((state) => state.formData.taxExempt);
 
 export const useInvoiceUpdateField = () =>
   useInvoiceStore((state) => state.updateField);

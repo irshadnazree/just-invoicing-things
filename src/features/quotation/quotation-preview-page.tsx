@@ -10,6 +10,7 @@ import { useQuotationData } from "@/features/quotation/store";
 import { DocumentItemRow } from "@/shared/components/document/document-item-row";
 import { DocumentPreviewPage } from "@/shared/components/document/document-preview-page";
 import { DocumentTotalRow } from "@/shared/components/document/document-total-row";
+import { PartyDetails } from "@/shared/components/document/party-details";
 import { printWithTitle } from "@/shared/lib/print";
 import { formatDecimal, generatePrintFilename } from "@/shared/lib/utils";
 
@@ -35,6 +36,25 @@ function renderPaymentRow(params: {
       }
       value={`${params.currency} ${formatDecimal(params.value, 2)}`}
     />
+  );
+}
+
+// WARNING: Printed blank on purpose; the client fills it in by hand.
+function AcceptanceBlock() {
+  return (
+    <div className="break-inside-avoid border-black border-t p-3 max-sm:p-2">
+      <h3 className="mb-1 font-bold">Acceptance</h3>
+      <p className="text-sm">
+        I accept this quotation and its terms and conditions.
+      </p>
+      <div className="mt-10 grid grid-cols-3 gap-6 text-sm">
+        {["Name", "Signature", "Date"].map((label) => (
+          <div className="border-black border-t pt-1" key={label}>
+            {label}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -150,8 +170,8 @@ export function QuotationPreviewPage() {
       title="Quotation preview"
     >
       <div className="border-black border-b-2 p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold text-2xl">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="wrap-anywhere font-bold text-2xl">
             {formData.projectTitle || "Quotation"}
           </h2>
           <div className="flex gap-2">
@@ -163,34 +183,44 @@ export function QuotationPreviewPage() {
       </div>
 
       <div className="border-black border-b-2">
-        <table className="w-full">
+        <table className="wrap-anywhere w-full table-fixed">
           <tbody>
             <tr className="border-black border-b">
-              <td className="border-black border-r p-3 max-sm:p-2">
+              <td className="border-black border-r p-3 max-sm:p-2 align-top">
                 <div className="text-sm">
                   <strong>Quotation No #</strong>
                 </div>
                 <div className="tabular-nums">{formData.quotationId}</div>
               </td>
-              <td className="border-black p-3 max-sm:p-2">
+              <td className="border-black p-3 max-sm:p-2 align-top">
                 <div className="text-sm">
                   <strong>Quotation Date</strong>
                 </div>
                 <div>{formData.quotationDate}</div>
+                {formData.validUntil && (
+                  <>
+                    <div className="mt-2 text-sm">
+                      <strong>Valid Until</strong>
+                    </div>
+                    <div>{formData.validUntil}</div>
+                  </>
+                )}
               </td>
             </tr>
             <tr>
-              <td className="border-black border-r p-3 max-sm:p-2">
+              <td className="border-black border-r p-3 max-sm:p-2 align-top">
                 <div className="text-sm">
                   <strong>Quotation From</strong>
                 </div>
                 <div>{formData.quotationFrom.company}</div>
+                <PartyDetails party={formData.quotationFrom} />
               </td>
-              <td className="p-3 max-sm:p-2">
+              <td className="p-3 max-sm:p-2 align-top">
                 <div className="text-sm">
                   <strong>Quotation For</strong>
                 </div>
                 <div>{formData.quotationFor.company}</div>
+                <PartyDetails party={formData.quotationFor} />
               </td>
             </tr>
             <tr className="border-black border-t">
@@ -244,7 +274,7 @@ export function QuotationPreviewPage() {
 
       <div className="p-3 max-sm:p-2">
         <h3 className="mb-2 font-bold">Terms and Conditions</h3>
-        <ol className="space-y-1">
+        <ol className="wrap-anywhere space-y-1">
           {formData.terms.map((term, index) => (
             <li className="text-sm" key={`term-${index}`}>
               {index + 1}. {term}
@@ -252,6 +282,8 @@ export function QuotationPreviewPage() {
           ))}
         </ol>
       </div>
+
+      <AcceptanceBlock />
     </DocumentPreviewPage>
   );
 }

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { QuotationFormData } from "@/features/quotation/types";
 import type { BackupCollection } from "@/shared/lib/backup";
+import { localDateStamp } from "@/shared/lib/date-input";
 import {
   generateRandomString,
   getNextDisplayId,
@@ -14,26 +15,22 @@ import {
 } from "@/shared/lib/storage-helpers";
 
 const STORAGE_KEY = "quotations";
-const currentYear = new Date().getFullYear();
-const DEFAULT_QUOTATION_ID = `QUO-${currentYear}-001`;
 
 /** The next unused quotation number this year, such as `QUO-2026-004`. */
 export function getNextQuotationId(): string {
   return getNextDisplayId(
     loadQuotationsFromStorage(),
     (quotation) => quotation.quotationId,
-    DEFAULT_QUOTATION_ID
+    "QUO"
   );
 }
 
 export function generateId(formData: QuotationFormData): QuotationFormData {
-  const today = new Date().toISOString().split("T")[0];
-
   return {
     ...formData,
     id: formData.id || generateRandomString(10),
     quotationId: formData.quotationId || getNextQuotationId(),
-    quotationDate: formData.quotationDate || today,
+    quotationDate: formData.quotationDate || localDateStamp(),
   };
 }
 
@@ -65,7 +62,14 @@ export function isQuotationValid(quotationData: QuotationFormData): boolean {
   return hasQuotationId && hasProjectTitle;
 }
 
-const storedCompanySchema = z.looseObject({ company: z.string() });
+const storedCompanySchema = z.looseObject({
+  company: z.string(),
+  address: z.string().optional(),
+  registrationNumber: z.string().optional(),
+  tin: z.string().optional(),
+  email: z.string().optional(),
+  phone: z.string().optional(),
+});
 
 const storedLineItemSchema = z.looseObject({
   name: z.string(),
@@ -89,6 +93,7 @@ const storedQuotationSchema = z.looseObject({
   hasSecondPayment: z.boolean().optional(),
   secondPaymentPercent: z.number().optional(),
   terms: z.array(z.string()),
+  validUntil: z.string().optional(),
 });
 
 /** Loose check for a quotation read from a backup file: the fields the app reads without a fallback. */

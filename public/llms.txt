@@ -43,7 +43,7 @@ Registered on every page through `document.modelContext` (falling back to the le
 
 ## Input shapes
 
-Dates are `YYYY-MM-DD`, must be real calendar dates (`2026-02-30` is rejected) and default to today. A missing number continues from the highest `INV-YYYY-NNN` / `QUO-YYYY-NNN` already used this year. A company is a string or `{ company: "..." }`. Every amount is in Malaysian ringgit: `currency` is optional and accepts only `"RM"` (or its alias `"MYR"`); other currencies are rejected. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored, and a blank `""` currency or payment type counts as unset).
+Dates are `YYYY-MM-DD`, must be real calendar dates (`2026-02-30` is rejected) and default to today. A missing number continues from the highest `INV-YYYY-NNN` / `QUO-YYYY-NNN` already used this year (credit and debit notes have their own `CRN-` and `DBN-` series). A company is a name string or `{ company, address?, registrationNumber?, tin?, email?, phone? }` (`registrationNumber` is the BRN, NRIC or passport number); only the filled details are printed, and in an `update` patch a given company replaces that whole party, details included. Every amount is in Malaysian ringgit: `currency` is optional and accepts only `"RM"` (or its alias `"MYR"`); other currencies are rejected. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored, and a blank `""` currency or payment type counts as unset).
 
 Invoice (needs `invoiceTo` or at least one item):
 
@@ -51,16 +51,28 @@ Invoice (needs `invoiceTo` or at least one item):
 {
   invoiceId: "INV-2026-007",        // optional; next INV-YYYY-NNN when omitted
   invoiceDate: "2026-12-15",
-  invoiceFrom: "My Studio",          // who is billing
+  dueDate: "2026-12-29",             // optional; "" removes it
+  paymentTerms: "Within 14 days",    // optional
+  invoiceFrom: "My Studio",          // who is billing; may carry sstNumber
   invoiceTo: "Client Sdn Bhd",       // the client
   bankAccount: "Maybank 1234567890", // optional, printed on the invoice
   currency: "RM",                    // optional; RM is the only currency
   reductionAmount: 0,                // discount taken off the subtotal, >= 0
+  taxRate: 8,                        // SST %, only with invoiceFrom.sstNumber; see "SST" below
+  documentType: "credit-note",       // or "debit-note"; omit for an invoice
+  originalInvoiceId: "INV-2026-001", // the invoice a note corrects
+  einvoiceId: "...",                 // ID from LHDN's MyInvois, printed; never invent one
   items: [{ name: "Design", details: ["Landing page"], code: "D1", quantity: 1, rate: 2500 }]
 }
 ```
 
 Item fields: `name` and `rate` are required; `details` (bullet lines, default `[]`), `code` (default `""`) and `quantity` (default `1`, >= 0) are optional.
+
+SST: leave it out unless the user says their business is SST-registered (most small businesses are not, and an unregistered one must not show tax). A registered seller has `invoiceFrom: { company, sstNumber }` and then one of `taxRate` (percent, such as 8 or 6; `null` removes it) or `taxExempt: true`. Never choose a rate yourself. SST is charged on the discounted subtotal. Without an `sstNumber`, `taxRate` and `taxExempt` are rejected, and an `update` that removes the `sstNumber` removes them too. Invoices only.
+
+### Issued, cancelled and paid invoices
+
+In the app the user can mark an invoice (or note) as issued, cancel it, cancel and replace it, raise a credit or debit note, and record its payment, which creates an `RCT-YYYY-NNN` receipt. The API can't do any of these. Every invoice result carries `documentType` (`"invoice"`, `"credit-note"` or `"debit-note"`), `status` (`"draft"`, `"issued"` or `"cancelled"`) and `receiptNumber` when paid. `update` throws for an issued or cancelled document. `status`, `replaces`, `replacedBy` and `receipt` in input are ignored, and so is `einvoiceId` when a `status` comes with it (that ID belongs to the exported document), so an exported file is still valid and always becomes a new draft.
 
 Quotation (needs `projectTitle`):
 
@@ -68,6 +80,7 @@ Quotation (needs `projectTitle`):
 {
   quotationId: "QUO-2026-003",       // optional; next QUO-YYYY-NNN when omitted
   quotationDate: "2026-12-15",
+  validUntil: "2027-01-14",          // optional last day of the offer; "" removes it
   quotationFrom: "My Studio",
   quotationFor: "Client Sdn Bhd",
   projectTitle: "Website revamp",
@@ -77,18 +90,22 @@ Quotation (needs `projectTitle`):
   depositPercent: 50,                // 0-100
   hasSecondPayment: false,
   secondPaymentPercent: 0,           // 0-100; deposit (if any) + second payment must not exceed 100
-  terms: ["Valid for 30 days"],
+  terms: ["Valid for 30 days"],      // omit for the default deposit term; [] for none
   items: [{ name: "Build", details: [], quantity: 1, rate: 8000 }]
 }
 ```
 
-Quotation totals, deposits, second payments and final payments are returned as maps keyed by currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`), which today always have the single key `"RM"`. Invoice results carry `subtotal`, `reduction` and `total`. Amounts are rounded to 2 decimals the same way the printed document shows them.
+Quotation totals, deposits, second payments and final payments are returned as maps keyed by currency (`totalByCurrency`, `depositByCurrency`, `secondPaymentByCurrency`, `finalPaymentByCurrency`), which today always have the single key `"RM"`. Invoice results carry `subtotal`, `reduction`, `totalExcludingTax`, `taxRate` (`null` when none), `taxExempt`, `tax` and `total` (including SST). Amounts are rounded to 2 decimals the same way the printed document shows them.
+
+When `terms` is omitted, a new quotation gets one: "Any deposit is part payment of the total price and also secures your commitment to the project. It will be credited against the final invoice. If you cancel after accepting this quotation, we may keep a reasonable amount from the deposit to cover our loss, including work done and time reserved for you, and will refund the balance."
+
+A printed quotation ends with an acceptance block (name, signature, date) for the client to fill in by hand.
 
 ## Storage
 
 - Documents live only in this browser's localStorage (`invoices` and `quotations` keys). Another browser, profile or private window sees none of them, and clearing site data deletes them.
 - Lists have no size cap and nothing is ever deleted to make room. New documents go first; updating a document keeps its place.
-- The dashboard's Backup section downloads every invoice and quotation as one JSON file, and restores one by merging it in: missing documents are added, a document is replaced only by a more recently edited copy, and nothing is deleted. A backup file is not valid input for `createInvoice` or `createQuotation`.
+- The dashboard's Backup section downloads every invoice and quotation as one JSON file, and restores one by merging it in: missing documents are added, a document is replaced only by a more recently edited copy, an issued or cancelled invoice only by one that adds a receipt, a cancellation or an e-invoice ID, and nothing is deleted. A backup file is not valid input for `createInvoice` or `createQuotation`.
 - If the browser refuses a write (storage full), the call throws and nothing changes.
 
 ## PDFs
@@ -105,3 +122,4 @@ There is no PDF API: PDFs come from printing the preview page, which has A4 prin
 - `/quotation`, `/invoice`: searchable lists.
 - `/quotation/new`, `/invoice/new`: empty editors. `/quotation/<id>`, `/invoice/<id>`: edit a saved document (the `editPath` in API results).
 - `/quotation/preview`, `/invoice/preview`: print previews.
+- `/invoice/receipt`: the receipt of the paid invoice last opened in this tab.

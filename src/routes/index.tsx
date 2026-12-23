@@ -9,6 +9,7 @@ import type {
 } from "@/features/dashboard/dashboard-page";
 import { invoiceBackupCollection } from "@/features/invoice/storage";
 import { useInvoiceStore } from "@/features/invoice/store";
+import { documentName } from "@/features/invoice/titles";
 import type { InvoiceFormData } from "@/features/invoice/types";
 import { quotationBackupCollection } from "@/features/quotation/storage";
 import { useQuotationStore } from "@/features/quotation/store";
@@ -56,6 +57,8 @@ function toDashboardInvoice(invoice: InvoiceFormData): DashboardDocument {
     currency: invoice.currency || "RM",
     updatedAt: invoice.updatedAt,
     type: "invoice",
+    typeName: documentName(invoice.documentType),
+    status: invoice.status,
   };
 }
 

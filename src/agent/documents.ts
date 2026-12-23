@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { dropUnregisteredTax } from "@/features/invoice/drafts";
 import {
   findInvoiceById,
   generateId as generateInvoiceId,
@@ -24,7 +25,7 @@ import {
 } from "@/features/quotation/storage";
 import { initialFormData as initialQuotation } from "@/features/quotation/store";
 import type { QuotationFormData } from "@/features/quotation/types";
-import { calculateInvoiceTotal, roundToCents } from "@/shared/lib/utils";
+import { getInvoiceAmounts, roundToCents } from "@/shared/lib/utils";
 
 export type DocumentKind = "invoice" | "quotation";
 
@@ -49,11 +50,28 @@ const currency = z.preprocess(
     .optional()
 );
 
-const company = z
-  .union([z.string(), z.object({ company: z.string() }).strict()])
-  .transform((value) => ({
-    company: typeof value === "string" ? value : value.company,
-  }));
+const companyDetails = z
+  .object({
+    company: z.string(),
+    address: z.string().optional(),
+    registrationNumber: z.string().optional(),
+    tin: z.string().optional(),
+    email: z.string().optional(),
+    phone: z.string().optional(),
+  })
+  .strict();
+
+const nameOr = <T extends z.ZodType<{ company: string }>>(details: T) =>
+  z
+    .union([z.string(), details])
+    .transform((value) =>
+      typeof value === "string" ? { company: value } : value
+    );
+
+const company = nameOr(companyDetails);
+const seller = nameOr(
+  companyDetails.extend({ sstNumber: z.string().optional() })
+);
 
 const date = z
   .string()
@@ -91,11 +109,24 @@ const invoiceInput = z
     ...exportOnly,
     invoiceId: z.string().trim().min(1).optional(),
     invoiceDate: date.optional(),
-    invoiceFrom: company.optional(),
+    dueDate: z.union([z.literal(""), date]).optional(),
+    paymentTerms: z.string().optional(),
+    invoiceFrom: seller.optional(),
     invoiceTo: company.optional(),
     bankAccount: z.string().optional(),
     currency,
     reductionAmount: amount.min(0).optional(),
+    taxRate: percent.nullable().optional(),
+    taxExempt: z.boolean().optional(),
+    documentType: z.enum(["credit-note", "debit-note"]).optional(),
+    originalInvoiceId: z.string().optional(),
+    einvoiceId: z.string().optional(),
+    status: z.string().optional(),
+    replaces: z.string().optional(),
+    replacedBy: z.string().optional(),
+    receipt: z
+      .object({ number: z.string(), date: z.string(), method: z.string() })
+      .optional(),
     items: z.array(invoiceItem).optional(),
   })
   .strict();
@@ -116,6 +147,7 @@ const quotationInput = z
     ...exportOnly,
     quotationId: z.string().trim().min(1).optional(),
     quotationDate: date.optional(),
+    validUntil: z.union([z.literal(""), date]).optional(),
     quotationFrom: company.optional(),
     quotationFor: company.optional(),
     projectTitle: z.string().optional(),
@@ -159,6 +191,33 @@ function roundAll(values: Record<string, number>) {
   );
 }
 
+// WARNING: Service Tax Act s.21(2) bars a business that is not registered from showing SST.
+function applyTax(
+  invoice: InvoiceFormData,
+  { taxRate, taxExempt }: { taxRate?: number | null; taxExempt?: boolean },
+  label: string
+) {
+  const charges = typeof taxRate === "number";
+  if (charges && taxExempt) {
+    throw new Error(`Invalid ${label}. Give taxRate or taxExempt, not both.`);
+  }
+  if ((charges || taxExempt) && !invoice.invoiceFrom.sstNumber?.trim()) {
+    throw new Error(
+      `Invalid ${label}. Only an SST-registered business may show SST: give invoiceFrom.sstNumber.`
+    );
+  }
+  if (taxRate !== undefined) {
+    invoice.taxRate = taxRate ?? undefined;
+    invoice.taxExempt = false;
+  }
+  if (taxExempt !== undefined) {
+    invoice.taxExempt = taxExempt;
+    if (taxExempt) {
+      invoice.taxRate = undefined;
+    }
+  }
+}
+
 function applyInvoice(
   base: InvoiceFormData,
   raw: unknown,
@@ -169,22 +228,34 @@ function applyInvoice(
     createdAt: _createdAt,
     updatedAt: _updatedAt,
     items,
+    taxRate,
+    taxExempt,
+    status: exportedStatus,
+    replaces: _replaces,
+    replacedBy: _replacedBy,
+    receipt: _receipt,
     ...fields
   } = parse(invoiceInput, raw, label);
-  const next = {
+  const next: InvoiceFormData = {
     ...base,
     ...fields,
     currency: fields.currency ?? base.currency,
   };
+  // WARNING: A file exported from an issued document carries that document's own MyInvois ID
+  if (exportedStatus) {
+    next.einvoiceId = base.einvoiceId;
+  }
+  applyTax(next, { taxRate, taxExempt }, label);
+  const taxed = dropUnregisteredTax(next);
   const docCurrency = next.currency || "RM";
   if (!items && !fields.currency) {
-    return { ...next, currency: docCurrency };
+    return { ...taxed, currency: docCurrency };
   }
   const nextItems = items
     ? items.map(({ amount: _amount, ...item }) => item)
     : base.items;
   return {
-    ...next,
+    ...taxed,
     currency: docCurrency,
     items: nextItems.map((item) => ({ ...item, currency: docCurrency })),
   };
@@ -229,15 +300,16 @@ function applyQuotation(
 }
 
 export function invoiceTotals(invoice: InvoiceFormData) {
-  const subtotal = invoice.items.reduce(
-    (sum, item) => sum + item.quantity * item.rate,
-    0
-  );
+  const amounts = getInvoiceAmounts(invoice);
   return {
     currency: invoice.currency,
-    subtotal: round(subtotal),
-    reduction: round(invoice.reductionAmount || 0),
-    total: round(calculateInvoiceTotal(invoice)),
+    subtotal: round(amounts.subtotal),
+    reduction: round(amounts.discount),
+    totalExcludingTax: round(amounts.excludingTax),
+    taxRate: amounts.taxRate,
+    taxExempt: amounts.taxExempt,
+    tax: amounts.tax,
+    total: round(amounts.total),
   };
 }
 
@@ -268,6 +340,9 @@ function invoiceSummary(invoice: InvoiceFormData) {
     kind: "invoice" as const,
     id: invoice.id,
     number: invoice.invoiceId,
+    documentType: invoice.documentType ?? "invoice",
+    status: invoice.status ?? "draft",
+    receiptNumber: invoice.receipt?.number,
     date: invoice.invoiceDate,
     from: invoice.invoiceFrom.company,
     to: invoice.invoiceTo.company,
@@ -441,6 +516,11 @@ export function updateDocument(
     const existing = findInvoice(key);
     if (!existing) {
       throw notFound(kind, key);
+    }
+    if (existing.status) {
+      throw new Error(
+        `${existing.invoiceId} is ${existing.status} and can't be edited. Only the user can cancel, replace or correct it, in the app.`
+      );
     }
     return persistInvoice(applyInvoice(existing, patch, "patch"));
   }

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 
 import type { InvoiceFormData } from "@/features/invoice/types";
+import { createBackup, restoreBackup } from "@/shared/lib/backup";
 
 import {
   findInvoiceById,
@@ -114,5 +115,122 @@ describe("duplicateInvoice", () => {
 
   it("returns null for a missing invoice", () => {
     expect(useInvoiceStore.getState().duplicateInvoice("missing")).toBeNull();
+  });
+});
+
+const later = "2026-01-03T00:00:00.000Z";
+const receipt = {
+  number: `RCT-${year}-001`,
+  date: "2026-01-02",
+  method: "Cash",
+};
+
+function restore(here: InvoiceFormData, incoming: InvoiceFormData) {
+  saveInvoicesToStorage([incoming]);
+  const file = createBackup([invoiceBackupCollection]);
+  saveInvoicesToStorage([here]);
+  const result = restoreBackup(file, [invoiceBackupCollection]);
+  return { result, stored: findInvoiceById("abc") };
+}
+
+describe("restoring over a locked invoice", () => {
+  it("keeps it when the newer copy is a draft, has other content or lost its receipt", () => {
+    const paid = invoice({ status: "issued", receipt });
+    const newer: Array<InvoiceFormData> = [
+      invoice({ updatedAt: later }),
+      invoice({ updatedAt: later, status: "issued" }),
+      invoice({ updatedAt: later, status: "cancelled" }),
+      invoice({
+        updatedAt: later,
+        status: "issued",
+        receipt,
+        bankAccount: "9",
+      }),
+    ];
+    for (const incoming of newer) {
+      const { result, stored } = restore(paid, incoming);
+      expect(result).toMatchObject({ updated: 0, kept: 1 });
+      expect(stored).toEqual(paid);
+    }
+    const cancelled = invoice({ status: "cancelled" });
+    const reopened = invoice({ updatedAt: later, status: "issued" });
+    expect(restore(cancelled, reopened).stored?.status).toBe("cancelled");
+  });
+
+  it("accepts a receipt, cancellation or e-invoice id added since", () => {
+    const issued = invoice({ status: "issued" });
+    const newer: Array<InvoiceFormData> = [
+      invoice({ updatedAt: later, status: "issued", receipt }),
+      invoice({ updatedAt: later, status: "cancelled" }),
+      invoice({ updatedAt: later, status: "issued", einvoiceId: "UUID" }),
+    ];
+    for (const incoming of newer) {
+      const { result, stored } = restore(issued, incoming);
+      expect(result).toMatchObject({ updated: 1, kept: 0 });
+      expect(stored).toEqual(incoming);
+    }
+  });
+
+  it("still updates drafts, and round-trips every new field", () => {
+    const full = invoice({
+      updatedAt: later,
+      status: "issued",
+      receipt,
+      taxRate: 6,
+      dueDate: "2026-02-01",
+      paymentTerms: "14 days",
+      invoiceFrom: { company: "Studio", sstNumber: "W10", address: "1 Road" },
+    });
+    expect(restore(invoice(), full).stored).toEqual(full);
+  });
+});
+
+describe("importJSON", () => {
+  it("starts a clean draft whatever was open and whatever the file records", () => {
+    useInvoiceStore.setState({
+      formData: invoice({
+        invoiceFrom: { company: "Studio", sstNumber: "W10" },
+        taxRate: 8,
+        dueDate: "2026-02-01",
+      }),
+    });
+    useInvoiceStore.getState().importJSON({
+      ...invoice({
+        status: "issued",
+        einvoiceId: "UUID",
+        replaces: "INV-1",
+        receipt: { number: "RCT-1", date: "2026-01-02", method: "Cash" },
+      }),
+    });
+
+    const { formData } = useInvoiceStore.getState();
+    expect(formData.id).not.toBe("abc");
+    for (const field of [
+      "status",
+      "einvoiceId",
+      "replaces",
+      "receipt",
+      "taxRate",
+      "dueDate",
+    ] as const) {
+      expect(formData[field]).toBeUndefined();
+    }
+  });
+});
+
+describe("SST choice", () => {
+  it("is dropped with the seller's SST number, so it can't come back by itself", () => {
+    useInvoiceStore.setState({
+      formData: invoice({
+        invoiceFrom: { company: "Studio", sstNumber: "W10" },
+        taxRate: 8,
+      }),
+    });
+    const { updateNestedField } = useInvoiceStore.getState();
+    updateNestedField("invoiceFrom", "company", "Studio 2");
+    expect(useInvoiceStore.getState().formData.taxRate).toBe(8);
+    updateNestedField("invoiceFrom", "sstNumber", "");
+    updateNestedField("invoiceFrom", "sstNumber", "W10");
+    expect(useInvoiceStore.getState().formData.taxRate).toBeUndefined();
   });
 });

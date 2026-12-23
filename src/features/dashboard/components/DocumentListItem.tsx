@@ -21,6 +21,8 @@ type DocumentListItemProps = {
   total: number;
   type: DocumentType;
   updatedAt: string;
+  typeName?: string;
+  status?: "issued" | "cancelled";
 };
 
 function formatRelativeTime(dateString: string): string {
@@ -83,6 +85,8 @@ export function DocumentListItem({
   isLoading,
   total,
   type,
+  typeName,
+  status,
   updatedAt,
 }: DocumentListItemProps) {
   const navigate = useNavigate();
@@ -107,12 +111,13 @@ export function DocumentListItem({
   };
 
   const Icon = type === "invoice" ? ReceiptIcon : FileTextIcon;
-  const typeLabel = type === "invoice" ? "Invoice" : "Quotation";
+  const typeLabel = typeName ?? (type === "invoice" ? "Invoice" : "Quotation");
+  const statusLabel = status === "issued" ? "Issued" : "Cancelled";
   const updated = formatRelativeTime(updatedAt);
 
   return (
     <Surface
-      aria-label={`${typeLabel} ${documentId} for ${client}, ${formatCurrency(total, currency)}, updated ${updated}`}
+      aria-label={`${status ? `${statusLabel} ` : ""}${typeLabel} ${documentId} for ${client}, ${formatCurrency(total, currency)}, updated ${updated}`}
       className="flex items-center gap-4"
       interactive
       onClick={handleClick}
@@ -131,6 +136,9 @@ export function DocumentListItem({
             {documentId}
           </span>
           <Tag>{typeLabel}</Tag>
+          {status && (
+            <Tag tone={status === "issued" ? "good" : "bad"}>{statusLabel}</Tag>
+          )}
         </span>
         <span
           className="jt-muted block max-w-full truncate text-sm"

@@ -54,8 +54,8 @@ describe("createInvoice", () => {
     expect(result.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(result.to).toBe("Client Sdn Bhd");
     expect(result.currency).toBe("RM");
-    expect(result.subtotal).toBe(3049.99);
-    expect(result.total).toBe(2949.99);
+    expect(result.subtotal).toBe(3050);
+    expect(result.total).toBe(2950);
     expect(result.opened).toBe("none");
     expect(result.document.items[1]).toEqual({
       name: "Hosting",

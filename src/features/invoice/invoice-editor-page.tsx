@@ -1,6 +1,7 @@
 import {
   ArrowUUpLeftIcon,
   Button,
+  CheckIcon,
   ConfirmDialog,
   DownloadIcon,
   EyeIcon,
@@ -11,13 +12,28 @@ import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import FormWrapper from "@/features/invoice/components/form-wrapper";
-import { isInvoiceValid } from "@/features/invoice/storage";
+import { issueInvoice } from "@/features/invoice/lifecycle";
+import { LockedInvoiceView } from "@/features/invoice/locked-invoice-view";
+import {
+  isInvoiceNumberTaken,
+  isInvoiceValid,
+} from "@/features/invoice/storage";
 import { useInvoiceStore } from "@/features/invoice/store";
+import { documentName } from "@/features/invoice/titles";
 import type { InvoiceFormData } from "@/features/invoice/types";
+import { useLockedInvoiceSync } from "@/features/invoice/use-locked-invoice-sync";
 import { PageHeader } from "@/shared/components/page-header";
 import { SaveStatus } from "@/shared/components/save-status";
 import { useNavigationWarning } from "@/shared/components/use-navigation-warning";
 import { exportJSON, readJsonFile } from "@/shared/lib/utils";
+
+function describeSaveFailure(): string {
+  const { status } = useInvoiceStore.getState().formData;
+  if (status) {
+    return `It was already ${status} in another tab. Your last edits weren't saved.`;
+  }
+  return "The browser refused the write. Its storage may be full.";
+}
 
 /** Creates or edits the invoice `invoiceId` ("new" for a fresh one), autosaving as it goes. */
 export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
@@ -28,6 +44,7 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
   const [savedFormData, setSavedFormData] = useState<InvoiceFormData | null>(
     null
   );
+  const [isConfirmingIssue, setIsConfirmingIssue] = useState(false);
 
   const { formData, importJSON, loadInvoice, initializeInvoice, saveInvoice } =
     useInvoiceStore();
@@ -41,8 +58,11 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
     formData.id &&
     formData.id !== "" &&
     !isInvoiceValid(formData) &&
-    (formData.invoiceFrom.company.trim() !== "" ||
-      formData.invoiceTo.company.trim() !== "" ||
+    ([formData.invoiceFrom, formData.invoiceTo].some((party) =>
+      Object.values(party).some(
+        (value) => typeof value === "string" && value.trim() !== ""
+      )
+    ) ||
       formData.bankAccount.trim() !== "" ||
       formData.reductionAmount !== 0 ||
       formData.items.length > 0)
@@ -90,8 +110,10 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
     }
   }, [invoiceId, loadInvoice, initializeInvoice, router, saveInvoice]);
 
+  useLockedInvoiceSync();
+
   useEffect(() => {
-    if (!formData.id || !isInvoiceValid(formData)) {
+    if (!formData.id || formData.status || !isInvoiceValid(formData)) {
       return;
     }
 
@@ -104,8 +126,7 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
 
       if (!success) {
         toast.error("Failed to save invoice", {
-          description:
-            "The browser refused the write. Its storage may be full.",
+          description: describeSaveFailure(),
         });
       }
     }, 1000);
@@ -123,6 +144,26 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
     },
     [saveInvoice]
   );
+
+  function handleIssue() {
+    setIsConfirmingIssue(false);
+    hasPendingSave.current = false;
+    const { id, invoiceId: number } = formData;
+    if (!saveInvoice() || !issueInvoice(id)) {
+      toast.error("Couldn't mark it as issued", {
+        description: isInvoiceNumberTaken(number, id)
+          ? `Another document already uses ${number}.`
+          : describeSaveFailure(),
+      });
+      return;
+    }
+    loadInvoice(id);
+    void router.navigate({
+      to: "/invoice/$invoice",
+      params: { invoice: id },
+      replace: true,
+    });
+  }
 
   const handleExportJSON = () => {
     const exportData = {
@@ -157,6 +198,15 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
     }
   };
 
+  if (formData.status) {
+    return <LockedInvoiceView invoice={formData} onExport={handleExportJSON} />;
+  }
+
+  const name = documentName(formData.documentType);
+  const canIssue =
+    isInvoiceValid(formData) &&
+    !isInvoiceNumberTaken(formData.invoiceId, formData.id);
+
   return (
     <section className="flex flex-col gap-6">
       <PageHeader
@@ -186,6 +236,12 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
             >
               <DownloadIcon size={16} />
             </Button>
+            {canIssue && (
+              <Button onClick={() => setIsConfirmingIssue(true)}>
+                <CheckIcon size={16} />
+                Mark as issued
+              </Button>
+            )}
             {formData.id && formData.id !== "" && (
               <Button
                 onClick={() => void router.navigate({ to: "/invoice/preview" })}
@@ -208,9 +264,22 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
           </Button>
         }
         status={<SaveStatus saving={isSaving} />}
-        title={invoiceId === "new" ? "Create invoice" : "Edit invoice"}
+        title={`${invoiceId === "new" ? "Create" : "Edit"} ${name.toLowerCase()}`}
       />
       <FormWrapper />
+
+      <ConfirmDialog
+        confirmLabel="Mark as issued"
+        description={
+          formData.documentType
+            ? "You won't be able to edit it afterwards. To correct it, you cancel and replace it."
+            : "You won't be able to edit it afterwards. To correct it, you cancel and replace it, or add a credit or debit note."
+        }
+        onConfirm={handleIssue}
+        onCancel={() => setIsConfirmingIssue(false)}
+        open={isConfirmingIssue}
+        title={`Mark ${formData.invoiceId} as issued?`}
+      />
 
       <ConfirmDialog
         cancelLabel={cancelLabel}

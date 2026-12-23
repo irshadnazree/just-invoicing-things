@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import {
   findItemById,
   loadFromStorage,
+  saveItemsToArray,
   saveItemToArray,
   saveToStorage,
 } from "../storage-helpers";
@@ -92,5 +93,29 @@ describe("saveItemToArray", () => {
     saveItemToArray(KEY, doc("a"));
     expect(saveItemToArray(KEY, circularDoc("b"))).toBe(false);
     expect(loadFromStorage<Doc>(KEY).map((item) => item.id)).toEqual(["a"]);
+  });
+});
+
+describe("saveItemsToArray", () => {
+  it("saves several items in one write", () => {
+    saveItemToArray(KEY, doc("a"));
+    expect(
+      saveItemsToArray(KEY, [doc("b"), { ...doc("a"), name: "Renamed" }])
+    ).toBe(true);
+    expect(loadFromStorage<Doc>(KEY).map((item) => item.name)).toEqual([
+      "Doc b",
+      "Renamed",
+    ]);
+  });
+
+  it("changes nothing when any of them cannot be saved", () => {
+    saveItemToArray(KEY, doc("a"));
+    const before = localStorage.getItem(KEY);
+    const renamed = { ...doc("a"), name: "Renamed" };
+    expect(saveItemsToArray(KEY, [renamed, circularDoc("b")])).toBe(false);
+    expect(
+      saveItemsToArray(KEY, [renamed, doc("b")], (item) => item.id === "a")
+    ).toBe(false);
+    expect(localStorage.getItem(KEY)).toBe(before);
   });
 });

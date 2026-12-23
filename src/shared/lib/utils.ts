@@ -19,16 +19,23 @@ export function formatCurrency(
   currencySymbol: string,
   decimals = 2
 ) {
-  return `${currencySymbol} ${amount.toFixed(decimals)}`;
+  return `${currencySymbol} ${formatDecimal(amount, decimals)}`;
 }
 
 export function formatDecimal(amount: number, decimals = 2) {
-  return amount.toFixed(decimals);
+  return roundHalfUp(amount, decimals).toFixed(decimals);
+}
+
+// WARNING: 6% of 100.25 is held as 6.01499…, which `toFixed` alone rounds down; 15 digits drops that error.
+function roundHalfUp(amount: number, decimals: number) {
+  const scale = 10 ** decimals;
+  const scaled = Number((Math.abs(amount) * scale).toPrecision(15));
+  return (Math.sign(amount) * Math.round(scaled)) / scale + 0;
 }
 
 /** Rounds to cents exactly as `formatDecimal` prints them, so figures, words and API totals agree. */
 export function roundToCents(amount: number) {
-  return Number(amount.toFixed(2));
+  return roundHalfUp(amount, 2);
 }
 
 type PricedItem = {
@@ -40,11 +47,42 @@ function calculateItemsTotal(items: Array<PricedItem>) {
   return items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
 }
 
-export function calculateInvoiceTotal(invoice: {
+type TaxableInvoice = {
   items: Array<PricedItem>;
   reductionAmount?: number;
-}) {
-  return calculateItemsTotal(invoice.items) - (invoice.reductionAmount || 0);
+  taxRate?: number | null;
+  taxExempt?: boolean;
+  invoiceFrom?: { sstNumber?: string };
+};
+
+/**
+ * An invoice's amounts. SST applies only when the billing party gave a registration number,
+ * because an unregistered business must not show tax; it is charged on the discounted amount.
+ * Every figure is in whole cents, so the printed column adds up.
+ */
+export function getInvoiceAmounts(invoice: TaxableInvoice) {
+  const subtotal = roundToCents(calculateItemsTotal(invoice.items));
+  const discount = roundToCents(invoice.reductionAmount || 0);
+  const excludingTax = roundToCents(subtotal - discount);
+  const registered = Boolean(invoice.invoiceFrom?.sstNumber?.trim());
+  const taxExempt = registered && invoice.taxExempt === true;
+  const taxRate = registered && !taxExempt ? (invoice.taxRate ?? null) : null;
+  const tax =
+    taxRate === null ? 0 : roundToCents((excludingTax * taxRate) / 100);
+  return {
+    subtotal,
+    discount,
+    excludingTax,
+    taxRate,
+    taxExempt,
+    showsTax: taxExempt || taxRate !== null,
+    tax,
+    total: roundToCents(excludingTax + tax),
+  };
+}
+
+export function calculateInvoiceTotal(invoice: TaxableInvoice) {
+  return getInvoiceAmounts(invoice).total;
 }
 
 export function calculateQuotationTotal(quotation: {

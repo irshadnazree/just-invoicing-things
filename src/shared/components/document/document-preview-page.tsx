@@ -7,6 +7,7 @@ import {
 } from "@irshadnazree/just-things-ui";
 import type { ReactNode } from "react";
 
+import { DocumentSheet } from "@/shared/components/document/document-sheet";
 import { PageHeader } from "@/shared/components/page-header";
 
 type DocumentPreviewPageProps = {
@@ -27,8 +28,7 @@ type DocumentPreviewPageProps = {
 
 /**
  * The preview page around a printed document: a header with back and print buttons that is
- * hidden in print, an empty state, and the `.document-preview-shell` that `styles.css`
- * scopes the print rules to.
+ * hidden in print, an empty state, and the sheet the document prints on.
  */
 export function DocumentPreviewPage({
   title,
@@ -79,19 +79,7 @@ export function DocumentPreviewPage({
         </Surface>
       )}
 
-      {hasDocument && (
-        <div className="document-preview-shell w-full overflow-x-auto pr-px font-sans max-sm:text-sm">
-          <div
-            className={
-              border === "thick"
-                ? "border-2 border-black bg-white text-black sm:min-w-150"
-                : "border border-black bg-white text-black sm:min-w-150"
-            }
-          >
-            {children}
-          </div>
-        </div>
-      )}
+      {hasDocument && <DocumentSheet border={border}>{children}</DocumentSheet>}
     </section>
   );
 }

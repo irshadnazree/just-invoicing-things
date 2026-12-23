@@ -18,6 +18,7 @@ import {
   DocumentListItem,
   DocumentListItemSkeleton,
 } from "@/features/dashboard/components/DocumentListItem";
+import { EinvoiceHelp } from "@/features/dashboard/components/EinvoiceHelp";
 import { StatsCard } from "@/features/dashboard/components/StatsCard";
 import { TabFilter } from "@/features/dashboard/components/TabFilter";
 import { PageHeader } from "@/shared/components/page-header";
@@ -34,6 +35,9 @@ export type DashboardDocument = {
   total: number;
   type: "invoice" | "quotation";
   updatedAt: string;
+  /** What to call it when that isn't just its type, such as "Credit note" */
+  typeName?: string;
+  status?: "issued" | "cancelled";
 };
 
 const TABS = [
@@ -62,10 +66,13 @@ function plural(count: number, noun: string) {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-function describeRestore({ added, updated, unchanged }: RestoreResult) {
+function describeRestore({ added, updated, unchanged, kept }: RestoreResult) {
   const parts = [`${added} added`, `${updated} updated`];
   if (unchanged > 0) {
     parts.push(`${unchanged} already up to date`);
+  }
+  if (kept > 0) {
+    parts.push(`${plural(kept, "issued invoice")} here kept as is`);
   }
   return parts.join(", ");
 }
@@ -304,6 +311,8 @@ export function DashboardPage({
                   total={doc.total}
                   type={doc.type}
                   updatedAt={doc.updatedAt}
+                  typeName={doc.typeName}
+                  status={doc.status}
                 />
               ))
             ) : (
@@ -348,6 +357,8 @@ export function DashboardPage({
           </div>
         </Surface>
       </section>
+
+      <EinvoiceHelp />
     </div>
   );
 }
