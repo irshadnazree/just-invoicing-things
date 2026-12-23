@@ -152,9 +152,10 @@ The Specific Guideline v4.9 Appendix 1 gives **general TINs** for counterparties
 - **Consolidated e-invoices** (Specific Guideline v4.9 §3.3, §3.6.1–3.6.2): when the buyer does not need an e-invoice, the supplier gives a **normal receipt or invoice**. The supplier then submits a monthly consolidated e-invoice within **7 calendar days after the month ends**.
 - From 1 Jan 2026, any single transaction over **RM10,000** cannot be consolidated (Table 3.6, item 7). Some sectors are excluded from consolidation altogether, such as construction contractors and agents.
 - **Interim relaxation period** (Specific Guideline v4.9 §16, Table 16.1): for taxpayers in the up-to-RM5m phase (implementation dates 1 Jan 2026 and 1 Jul 2026), the relaxation runs **until 31 December 2027**. During it, a taxpayer may:
-  - consolidate **all** transactions,
+  - consolidate **all** transactions, including those over RM10,000 and the sectors otherwise excluded from consolidation (§16.2(a)),
   - use free-text descriptions, and
   - decline to issue individual e-invoices even when a buyer asks (§16.2).
+- Re-checked on 23 December 2026 against **v4.10** (published 16 December 2026): §3.7 (the exclusions, now Table 3.6 item 7 for RM10,000) and §16 say the same. v4.10 changes only §14.4–14.9 (e-commerce).
 - §16.3: no prosecution under s.120 during the period if those conditions are met.
 - An **e-Invoice Special Voluntary Disclosure Programme** runs from 7 Jul 2026 to 31 Dec 2027 (§17).
 

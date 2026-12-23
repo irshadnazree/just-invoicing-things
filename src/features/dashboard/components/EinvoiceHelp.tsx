@@ -9,6 +9,8 @@ import {
 
 const GUIDELINE_URL =
   "https://www.hasil.gov.my/wp-content/uploads/IRBM-e-Invoice-Guideline.pdf";
+const SPECIFIC_GUIDELINE_URL =
+  "https://www.hasil.gov.my/wp-content/uploads/IRBM-e-Invoice-Specific-Guideline.pdf";
 
 /** When a PDF from this app is enough and when LHDN's MyInvois is needed. */
 export function EinvoiceHelp() {
@@ -41,12 +43,18 @@ export function EinvoiceHelp() {
                   </li>
                   <li>
                     <strong>Relaxation until 31 December 2027:</strong> this
-                    covers businesses up to RM5 million turnover that started on
-                    1 January or 1 July 2026. You may give buyers a normal
-                    invoice or receipt, even if they ask for an e-invoice, and
-                    submit one consolidated e-invoice each month within 7
-                    calendar days after the month ends. Some sectors, such as
-                    construction contractors and agents, cannot do this.
+                    covers businesses with turnover up to RM5 million that had
+                    to begin e-invoicing on 1 January or 1 July 2026. You may
+                    give buyers a normal invoice or receipt, even if they ask
+                    for an e-invoice, if you submit consolidated e-invoices for
+                    all your sales, within 7 calendar days after each month
+                    ends. This includes sales over RM10,000.
+                  </li>
+                  <li>
+                    <strong>Without the relaxation:</strong> a sale over
+                    RM10,000 needs its own e-invoice. So does any sale where the
+                    buyer asks for one, and some activities, such as
+                    construction contracts.
                   </li>
                   <li>
                     <strong>MyInvois ID:</strong> you can add the ID (UUID) from
@@ -55,17 +63,26 @@ export function EinvoiceHelp() {
                   </li>
                 </ul>
                 <p className="jt-muted">
-                  General information, not tax advice, based on version 4.8 of
-                  the guideline (30 August 2026).{" "}
+                  General information, not tax advice. For the full rules, read
+                  LHDN&apos;s{" "}
                   <a
                     className="jt-link"
                     href={GUIDELINE_URL}
                     rel="noreferrer"
                     target="_blank"
                   >
-                    Read the LHDN e-Invoice Guideline
+                    e-Invoice Guideline
                   </a>{" "}
-                  for the full rules.
+                  (version 4.8, 30 August 2026) and{" "}
+                  <a
+                    className="jt-link"
+                    href={SPECIFIC_GUIDELINE_URL}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    Specific Guideline
+                  </a>{" "}
+                  (version 4.10, 16 December 2026).
                 </p>
               </div>
             </AccordionPanel>
