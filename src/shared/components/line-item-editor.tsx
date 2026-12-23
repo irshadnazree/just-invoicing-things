@@ -126,17 +126,11 @@ export function LineItemEditor({
                 </div>
               </div>
 
-              <div
-                className={
-                  updateCode
-                    ? "grid grid-cols-2 gap-4 md:grid-cols-5"
-                    : "grid grid-cols-2 gap-4 md:grid-cols-4"
-                }
-              >
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 <Field
                   className={
                     updateCode
-                      ? "col-span-2 xl:col-span-3"
+                      ? "col-span-2 md:col-span-3"
                       : "col-span-2 md:col-span-4"
                   }
                   label="Item name"
@@ -149,7 +143,7 @@ export function LineItemEditor({
                   />
                 </Field>
                 {updateCode && (
-                  <Field label="Code">
+                  <Field className="col-span-2 md:col-span-1" label="Code">
                     <Input
                       inputClassName="jt-num"
                       onValueChange={(value) => updateCode(itemIndex, value)}
