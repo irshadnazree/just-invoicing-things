@@ -18,6 +18,7 @@ import {
   DocumentListItem,
   DocumentListItemSkeleton,
 } from "@/features/dashboard/components/DocumentListItem";
+import { EinvoiceHelp } from "@/features/dashboard/components/EinvoiceHelp";
 import { StatsCard } from "@/features/dashboard/components/StatsCard";
 import { TabFilter } from "@/features/dashboard/components/TabFilter";
 import { PageHeader } from "@/shared/components/page-header";
@@ -353,6 +354,8 @@ export function DashboardPage({
           </div>
         </Surface>
       </section>
+
+      <EinvoiceHelp />
     </div>
   );
 }
