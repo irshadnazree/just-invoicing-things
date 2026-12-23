@@ -45,30 +45,38 @@ export function requestPersistentStorage(): void {
 }
 
 /**
- * Adds or replaces one item, newest first. Nothing is ever evicted to make
- * room: records must be kept, so a full storage makes the save fail instead.
+ * Adds or replaces items in one write, newest first, so either all are saved or none is.
+ * Nothing is ever evicted to make room: records must be kept, so a full storage makes the
+ * save fail instead.
  */
-export function saveItemToArray<
+export function saveItemsToArray<
   T extends { id: string; createdAt?: string; updatedAt?: string },
->(key: string, item: T, isValid: (itm: T) => boolean = () => true): boolean {
-  if (!isValid(item)) {
+>(
+  key: string,
+  changed: Array<T>,
+  isValid: (itm: T) => boolean = () => true
+): boolean {
+  if (!changed.every(isValid)) {
     return false;
   }
 
   try {
     const items = loadFromStorage<T>(key);
-    const existingIndex = items.findIndex((i) => i.id === item.id);
+    const now = new Date().toISOString();
 
-    const itemWithTimestamps = {
-      ...item,
-      createdAt: item.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    for (const item of changed) {
+      const existingIndex = items.findIndex((i) => i.id === item.id);
+      const itemWithTimestamps = {
+        ...item,
+        createdAt: item.createdAt || now,
+        updatedAt: now,
+      };
 
-    if (existingIndex >= 0) {
-      items[existingIndex] = itemWithTimestamps;
-    } else {
-      items.unshift(itemWithTimestamps);
+      if (existingIndex >= 0) {
+        items[existingIndex] = itemWithTimestamps;
+      } else {
+        items.unshift(itemWithTimestamps);
+      }
     }
 
     const saved = saveToStorage(key, items);
@@ -79,4 +87,11 @@ export function saveItemToArray<
   } catch {
     return false;
   }
+}
+
+/** Adds or replaces one item; see `saveItemsToArray`. */
+export function saveItemToArray<
+  T extends { id: string; createdAt?: string; updatedAt?: string },
+>(key: string, item: T, isValid?: (itm: T) => boolean): boolean {
+  return saveItemsToArray(key, [item], isValid);
 }

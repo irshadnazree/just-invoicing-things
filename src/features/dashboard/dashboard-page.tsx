@@ -66,10 +66,13 @@ function plural(count: number, noun: string) {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-function describeRestore({ added, updated, unchanged }: RestoreResult) {
+function describeRestore({ added, updated, unchanged, kept }: RestoreResult) {
   const parts = [`${added} added`, `${updated} updated`];
   if (unchanged > 0) {
     parts.push(`${unchanged} already up to date`);
+  }
+  if (kept > 0) {
+    parts.push(`${plural(kept, "issued invoice")} here kept as is`);
   }
   return parts.join(", ");
 }

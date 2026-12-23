@@ -1,10 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import {
-  generateRandomString,
-  getNextDisplayId,
-  incrementDisplayId,
-} from "../id-helpers";
+import { generateRandomString, getNextDisplayId } from "../id-helpers";
 
 const year = new Date().getFullYear();
 
@@ -20,29 +16,8 @@ describe("generateRandomString", () => {
   });
 });
 
-describe("incrementDisplayId", () => {
-  const fallback = `INV-${year}-001`;
-
-  it("increments this year's number", () => {
-    expect(incrementDisplayId(`INV-${year}-041`, fallback)).toBe(
-      `INV-${year}-042`
-    );
-  });
-
-  it("restarts at 001 in a new year", () => {
-    expect(incrementDisplayId("QUO-2001-120", fallback)).toBe(
-      `QUO-${year}-001`
-    );
-  });
-
-  it("falls back for other formats and on overflow", () => {
-    expect(incrementDisplayId("custom-7", fallback)).toBe(fallback);
-    expect(incrementDisplayId(`INV-${year}-999`, fallback)).toBe(fallback);
-  });
-});
-
 describe("getNextDisplayId", () => {
-  const fallback = `INV-${year}-001`;
+  const first = `INV-${year}-001`;
 
   it("increments the highest number this year, whatever was edited last", () => {
     const docs = [
@@ -50,7 +25,7 @@ describe("getNextDisplayId", () => {
       { id: `INV-${year}-007`, updatedAt: "2026-01-01T00:00:00.000Z" },
       { id: `INV-${year}-005`, updatedAt: "2026-02-01T00:00:00.000Z" },
     ];
-    expect(getNextDisplayId(docs, byId, fallback)).toBe(`INV-${year}-008`);
+    expect(getNextDisplayId(docs, byId, "INV")).toBe(`INV-${year}-008`);
   });
 
   it("ignores other years and custom numbers", () => {
@@ -59,18 +34,34 @@ describe("getNextDisplayId", () => {
       { id: "custom-900", updatedAt: "2026-03-01T00:00:00.000Z" },
       { id: `INV-${year}-002`, updatedAt: "2026-01-01T00:00:00.000Z" },
     ];
-    expect(getNextDisplayId(docs, byId, fallback)).toBe(`INV-${year}-003`);
-    expect(getNextDisplayId(docs.slice(0, 2), byId, fallback)).toBe(fallback);
+    expect(getNextDisplayId(docs, byId, "INV")).toBe(`INV-${year}-003`);
+    expect(getNextDisplayId(docs.slice(0, 2), byId, "INV")).toBe(first);
   });
 
-  it("falls back with no documents or a blank number", () => {
-    expect(getNextDisplayId([], byId, fallback)).toBe(fallback);
+  it("starts at 001 with no documents or a blank number", () => {
+    expect(getNextDisplayId([], byId, "INV")).toBe(first);
     expect(
       getNextDisplayId(
         [{ id: "  ", updatedAt: "2026-01-01T00:00:00.000Z" }],
         byId,
-        fallback
+        "INV"
       )
-    ).toBe(fallback);
+    ).toBe(first);
+  });
+
+  it("leaves other prefixes to their own series", () => {
+    const docs = [{ id: `INV-${year}-003` }, { id: `TAX-${year}-050` }];
+    expect(getNextDisplayId(docs, byId, "INV")).toBe(`INV-${year}-004`);
+    expect(getNextDisplayId(docs, byId, "QUO")).toBe(`QUO-${year}-001`);
+  });
+
+  it("counts lowercase numbers and runs on past 999", () => {
+    expect(getNextDisplayId([{ id: `inv-${year}-001` }], byId, "INV")).toBe(
+      `INV-${year}-002`
+    );
+    const docs = [{ id: `INV-${year}-001` }, { id: `INV-${year}-999` }];
+    expect(getNextDisplayId(docs, byId, "INV")).toBe(`INV-${year}-1000`);
+    docs.push({ id: `INV-${year}-1000` });
+    expect(getNextDisplayId(docs, byId, "INV")).toBe(`INV-${year}-1001`);
   });
 });

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { InvoiceFormData } from "@/features/invoice/types";
 import type { BackupCollection } from "@/shared/lib/backup";
+import { localDateStamp } from "@/shared/lib/date-input";
 import {
   generateRandomString,
   getNextDisplayId,
@@ -9,12 +10,12 @@ import {
 import {
   findItemById,
   loadFromStorage,
+  saveItemsToArray,
   saveItemToArray,
   saveToStorage,
 } from "@/shared/lib/storage-helpers";
 
 const STORAGE_KEY = "invoices";
-const currentYear = new Date().getFullYear();
 
 const NUMBER_PREFIXES = {
   "credit-note": "CRN",
@@ -28,13 +29,10 @@ const NUMBER_PREFIXES = {
 export function getNextInvoiceId(
   documentType?: InvoiceFormData["documentType"]
 ): string {
-  const prefix = documentType ? NUMBER_PREFIXES[documentType] : "INV";
   return getNextDisplayId(
-    loadInvoicesFromStorage().filter(
-      (invoice) => invoice.documentType === documentType
-    ),
+    loadInvoicesFromStorage(),
     (invoice) => invoice.invoiceId,
-    `${prefix}-${currentYear}-001`
+    documentType ? NUMBER_PREFIXES[documentType] : "INV"
   );
 }
 
@@ -42,8 +40,8 @@ export function getNextInvoiceId(
 export function getNextReceiptNumber(): string {
   return getNextDisplayId(
     loadInvoicesFromStorage(),
-    (invoice) => invoice.receipt?.number ?? "",
-    `RCT-${currentYear}-001`
+    (invoice) => invoice.receipt?.number,
+    "RCT"
   );
 }
 
@@ -60,13 +58,11 @@ export function isInvoiceNumberTaken(invoiceId: string, id: string): boolean {
 }
 
 export function generateId(formData: InvoiceFormData): InvoiceFormData {
-  const today = new Date().toISOString().split("T")[0];
-
   return {
     ...formData,
     id: formData.id || generateRandomString(10),
     invoiceId: formData.invoiceId || getNextInvoiceId(formData.documentType),
-    invoiceDate: formData.invoiceDate || today,
+    invoiceDate: formData.invoiceDate || localDateStamp(),
   };
 }
 
@@ -151,12 +147,68 @@ export function isStoredInvoice(value: unknown): boolean {
   return storedInvoiceSchema.safeParse(value).success;
 }
 
+function lockedContent(invoice: z.infer<typeof storedInvoiceSchema>): string {
+  const {
+    status: _status,
+    replacedBy: _replacedBy,
+    receipt: _receipt,
+    einvoiceId: _einvoiceId,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+    ...content
+  } = invoice;
+  return stableStringify(content);
+}
+
+function stableStringify(value: unknown): string {
+  return JSON.stringify(value, (_key, entry: unknown) =>
+    entry !== null && typeof entry === "object" && !Array.isArray(entry)
+      ? Object.fromEntries(
+          Object.entries(entry).sort(([a], [b]) => (a < b ? -1 : 1))
+        )
+      : entry
+  );
+}
+
+/**
+ * Whether a backup's newer copy may replace the invoice here. A locked one only accepts what
+ * lifecycle.ts could have done to it since: a receipt, a cancellation or an e-invoice ID.
+ */
+export function canReplaceInvoice(
+  existing: unknown,
+  incoming: unknown
+): boolean {
+  const here = storedInvoiceSchema.safeParse(existing);
+  const next = storedInvoiceSchema.safeParse(incoming);
+  if (!here.success || !next.success || !here.data.status) {
+    return true;
+  }
+  const keepsStatus =
+    next.data.status === "cancelled" || next.data.status === here.data.status;
+  const keepsReceipt =
+    !here.data.receipt ||
+    (next.data.status === "issued" &&
+      stableStringify(here.data.receipt) ===
+        stableStringify(next.data.receipt));
+  return (
+    keepsStatus &&
+    keepsReceipt &&
+    lockedContent(here.data) === lockedContent(next.data)
+  );
+}
+
 /** Where invoices live, for whole-app backups. */
 export const invoiceBackupCollection: BackupCollection = {
   key: STORAGE_KEY,
   label: "invoices",
   isItem: isStoredInvoice,
+  canReplace: canReplaceInvoice,
 };
+
+/** Saves several invoices in one write: all of them or none. */
+export function saveInvoicesToArray(invoices: Array<InvoiceFormData>): boolean {
+  return saveItemsToArray(STORAGE_KEY, invoices, isInvoiceValid);
+}
 
 export function saveInvoiceToArray(invoiceData: InvoiceFormData): boolean {
   return saveItemToArray(STORAGE_KEY, invoiceData, isInvoiceValid);

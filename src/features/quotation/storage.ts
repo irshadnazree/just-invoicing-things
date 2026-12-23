@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { QuotationFormData } from "@/features/quotation/types";
 import type { BackupCollection } from "@/shared/lib/backup";
+import { localDateStamp } from "@/shared/lib/date-input";
 import {
   generateRandomString,
   getNextDisplayId,
@@ -14,26 +15,22 @@ import {
 } from "@/shared/lib/storage-helpers";
 
 const STORAGE_KEY = "quotations";
-const currentYear = new Date().getFullYear();
-const DEFAULT_QUOTATION_ID = `QUO-${currentYear}-001`;
 
 /** The next unused quotation number this year, such as `QUO-2026-004`. */
 export function getNextQuotationId(): string {
   return getNextDisplayId(
     loadQuotationsFromStorage(),
     (quotation) => quotation.quotationId,
-    DEFAULT_QUOTATION_ID
+    "QUO"
   );
 }
 
 export function generateId(formData: QuotationFormData): QuotationFormData {
-  const today = new Date().toISOString().split("T")[0];
-
   return {
     ...formData,
     id: formData.id || generateRandomString(10),
     quotationId: formData.quotationId || getNextQuotationId(),
-    quotationDate: formData.quotationDate || today,
+    quotationDate: formData.quotationDate || localDateStamp(),
   };
 }
 

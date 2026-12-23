@@ -96,6 +96,7 @@ describe("createBackup", () => {
       added: 2,
       updated: 0,
       unchanged: 0,
+      kept: 0,
     });
   });
 
@@ -109,6 +110,7 @@ describe("createBackup", () => {
       added: 2,
       updated: 0,
       unchanged: 0,
+      kept: 0,
     });
     expect(target.list(docs.key)).toEqual([doc("b", 2), doc("a", 1)]);
     expect(target.list(notes.key)).toEqual([]);
@@ -126,7 +128,7 @@ describe("restoreBackup", () => {
       storage
     );
 
-    expect(result).toEqual({ added: 2, updated: 0, unchanged: 0 });
+    expect(result).toEqual({ added: 2, updated: 0, unchanged: 0, kept: 0 });
     expect(storage.list(docs.key).map((item) => item.id)).toEqual([
       "new",
       "local",
@@ -152,7 +154,7 @@ describe("restoreBackup", () => {
       storage
     );
 
-    expect(result).toEqual({ added: 0, updated: 1, unchanged: 1 });
+    expect(result).toEqual({ added: 0, updated: 1, unchanged: 1, kept: 0 });
     const names = new Map(
       storage.list(docs.key).map((item) => [item.id, item.name])
     );
