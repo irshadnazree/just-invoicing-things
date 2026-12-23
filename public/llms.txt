@@ -43,7 +43,7 @@ Registered on every page through `document.modelContext` (falling back to the le
 
 ## Input shapes
 
-Dates are `YYYY-MM-DD`, must be real calendar dates (`2026-02-30` is rejected) and default to today. A missing number continues from the highest `INV-YYYY-NNN` / `QUO-YYYY-NNN` already used this year. A company is a string or `{ company: "..." }`. Every amount is in Malaysian ringgit: `currency` is optional and accepts only `"RM"` (or its alias `"MYR"`); other currencies are rejected. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored, and a blank `""` currency or payment type counts as unset).
+Dates are `YYYY-MM-DD`, must be real calendar dates (`2026-02-30` is rejected) and default to today. A missing number continues from the highest `INV-YYYY-NNN` / `QUO-YYYY-NNN` already used this year. A company is a name string or `{ company, address?, registrationNumber?, tin?, email?, phone? }` (`registrationNumber` is the BRN, NRIC or passport number); only the filled details are printed, and in an `update` patch a given company replaces that whole party, details included. Every amount is in Malaysian ringgit: `currency` is optional and accepts only `"RM"` (or its alias `"MYR"`); other currencies are rejected. Unknown fields are rejected, so typos fail loudly instead of being ignored. A JSON file exported from the editor is valid input (its `id` and timestamps are ignored, and a blank `""` currency or payment type counts as unset).
 
 Invoice (needs `invoiceTo` or at least one item):
 

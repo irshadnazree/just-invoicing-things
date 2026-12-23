@@ -41,8 +41,9 @@ export function InvoiceEditorPage({ invoiceId }: { invoiceId: string }) {
     formData.id &&
     formData.id !== "" &&
     !isInvoiceValid(formData) &&
-    (formData.invoiceFrom.company.trim() !== "" ||
-      formData.invoiceTo.company.trim() !== "" ||
+    ([formData.invoiceFrom, formData.invoiceTo].some((party) =>
+      Object.values(party).some((value) => value.trim() !== "")
+    ) ||
       formData.bankAccount.trim() !== "" ||
       formData.reductionAmount !== 0 ||
       formData.items.length > 0)

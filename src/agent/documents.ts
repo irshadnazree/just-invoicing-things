@@ -49,11 +49,22 @@ const currency = z.preprocess(
     .optional()
 );
 
+const companyDetails = z
+  .object({
+    company: z.string(),
+    address: z.string().optional(),
+    registrationNumber: z.string().optional(),
+    tin: z.string().optional(),
+    email: z.string().optional(),
+    phone: z.string().optional(),
+  })
+  .strict();
+
 const company = z
-  .union([z.string(), z.object({ company: z.string() }).strict()])
-  .transform((value) => ({
-    company: typeof value === "string" ? value : value.company,
-  }));
+  .union([z.string(), companyDetails])
+  .transform((value) =>
+    typeof value === "string" ? { company: value } : value
+  );
 
 const date = z
   .string()

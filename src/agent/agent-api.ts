@@ -55,7 +55,9 @@ WRITE (returns the saved document's summary and totals)
 
 Missing numbers continue from the highest INV-YYYY-NNN / QUO-YYYY-NNN used this year; dates default to today.
 Every amount is in Malaysian ringgit (RM); currency is optional and only "RM" or "MYR" is accepted.
-Companies may be a string or { company }. An exported JSON file from the editor is valid input.
+Companies may be a string or { company, address?, registrationNumber?, tin?, email?, phone? }; only filled
+details print. A given company replaces that whole party, details included.
+An exported JSON file from the editor is valid input.
 Lists have no size cap and nothing is deleted to make room; if browser storage is full, the save throws.
 To make a PDF, open the preview and print it (window.print(), or CDP Page.printToPDF headlessly).
 
@@ -191,7 +193,17 @@ const COMPANY_SCHEMA = {
     { type: "string" },
     {
       type: "object",
-      properties: { company: { type: "string" } },
+      properties: {
+        company: { type: "string" },
+        address: { type: "string", description: "May span lines" },
+        registrationNumber: {
+          type: "string",
+          description: "BRN, NRIC or passport number",
+        },
+        tin: { type: "string", description: "Tax identification number" },
+        email: { type: "string" },
+        phone: { type: "string" },
+      },
       required: ["company"],
       additionalProperties: false,
     },

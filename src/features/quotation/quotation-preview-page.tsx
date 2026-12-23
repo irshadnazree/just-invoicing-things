@@ -10,6 +10,7 @@ import { useQuotationData } from "@/features/quotation/store";
 import { DocumentItemRow } from "@/shared/components/document/document-item-row";
 import { DocumentPreviewPage } from "@/shared/components/document/document-preview-page";
 import { DocumentTotalRow } from "@/shared/components/document/document-total-row";
+import { PartyDetails } from "@/shared/components/document/party-details";
 import { printWithTitle } from "@/shared/lib/print";
 import { formatDecimal, generatePrintFilename } from "@/shared/lib/utils";
 
@@ -180,17 +181,19 @@ export function QuotationPreviewPage() {
               </td>
             </tr>
             <tr>
-              <td className="border-black border-r p-3 max-sm:p-2">
+              <td className="border-black border-r p-3 max-sm:p-2 align-top">
                 <div className="text-sm">
                   <strong>Quotation From</strong>
                 </div>
                 <div>{formData.quotationFrom.company}</div>
+                <PartyDetails party={formData.quotationFrom} />
               </td>
-              <td className="p-3 max-sm:p-2">
+              <td className="p-3 max-sm:p-2 align-top">
                 <div className="text-sm">
                   <strong>Quotation For</strong>
                 </div>
                 <div>{formData.quotationFor.company}</div>
+                <PartyDetails party={formData.quotationFor} />
               </td>
             </tr>
             <tr className="border-black border-t">

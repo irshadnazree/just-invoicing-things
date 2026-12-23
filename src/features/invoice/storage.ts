@@ -66,7 +66,14 @@ export function isInvoiceValid(invoiceData: InvoiceFormData): boolean {
   return hasInvoiceId && (hasClient || hasItems);
 }
 
-const storedCompanySchema = z.looseObject({ company: z.string() });
+const storedCompanySchema = z.looseObject({
+  company: z.string(),
+  address: z.string().optional(),
+  registrationNumber: z.string().optional(),
+  tin: z.string().optional(),
+  email: z.string().optional(),
+  phone: z.string().optional(),
+});
 
 const storedLineItemSchema = z.looseObject({
   name: z.string(),

@@ -4,6 +4,7 @@ import { memo } from "react";
 import { useQuotationData } from "@/features/quotation/store";
 import type { QuotationStore } from "@/features/quotation/types";
 import { SectionHeading } from "@/shared/components/page-header";
+import { PartyFields } from "@/shared/components/party-fields";
 import { openDatePicker } from "@/shared/lib/date-input";
 
 type ProjectDetailsSectionProps = {
@@ -79,23 +80,21 @@ function ProjectDetailsSectionComponent({
       </section>
       <section className="flex flex-col gap-4">
         <SectionHeading>Client</SectionHeading>
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Field label="Quotation from">
-            <Input
-              onValueChange={(value) =>
-                onUpdateNestedField("quotationFrom", "company", value)
-              }
-              value={quotationFrom.company}
-            />
-          </Field>
-          <Field label="Quotation for">
-            <Input
-              onValueChange={(value) =>
-                onUpdateNestedField("quotationFor", "company", value)
-              }
-              value={quotationFor.company}
-            />
-          </Field>
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+          <PartyFields
+            label="Quotation from"
+            onChange={(field, value) =>
+              onUpdateNestedField("quotationFrom", field, value)
+            }
+            party={quotationFrom}
+          />
+          <PartyFields
+            label="Quotation for"
+            onChange={(field, value) =>
+              onUpdateNestedField("quotationFor", field, value)
+            }
+            party={quotationFor}
+          />
         </div>
       </section>
     </>

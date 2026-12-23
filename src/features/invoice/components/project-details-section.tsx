@@ -4,6 +4,7 @@ import { memo } from "react";
 import { useInvoiceData } from "@/features/invoice/store";
 import type { InvoiceStore } from "@/features/invoice/types";
 import { SectionHeading } from "@/shared/components/page-header";
+import { PartyFields } from "@/shared/components/party-fields";
 import { openDatePicker } from "@/shared/lib/date-input";
 
 type ProjectDetailsSectionProps = {
@@ -51,23 +52,21 @@ function ProjectDetailsSectionComponent({
       </section>
       <section className="flex flex-col gap-4">
         <SectionHeading>Billing</SectionHeading>
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Field label="Billed by">
-            <Input
-              onValueChange={(value) =>
-                onUpdateNestedField("invoiceFrom", "company", value)
-              }
-              value={invoiceFrom.company}
-            />
-          </Field>
-          <Field label="Billed to">
-            <Input
-              onValueChange={(value) =>
-                onUpdateNestedField("invoiceTo", "company", value)
-              }
-              value={invoiceTo.company}
-            />
-          </Field>
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+          <PartyFields
+            label="Billed by"
+            onChange={(field, value) =>
+              onUpdateNestedField("invoiceFrom", field, value)
+            }
+            party={invoiceFrom}
+          />
+          <PartyFields
+            label="Billed to"
+            onChange={(field, value) =>
+              onUpdateNestedField("invoiceTo", field, value)
+            }
+            party={invoiceTo}
+          />
         </div>
       </section>
     </>

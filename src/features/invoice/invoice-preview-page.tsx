@@ -5,6 +5,7 @@ import { useInvoiceStore } from "@/features/invoice/store";
 import { DocumentItemRow } from "@/shared/components/document/document-item-row";
 import { DocumentPreviewPage } from "@/shared/components/document/document-preview-page";
 import { DocumentTotalRow } from "@/shared/components/document/document-total-row";
+import { PartyDetails } from "@/shared/components/document/party-details";
 import { printWithTitle } from "@/shared/lib/print";
 import { formatDecimal, generatePrintFilename } from "@/shared/lib/utils";
 
@@ -76,12 +77,14 @@ export function InvoicePreviewPage() {
                 <div className="mb-1 font-medium">
                   {formData.invoiceFrom.company}
                 </div>
+                <PartyDetails party={formData.invoiceFrom} />
               </td>
               <td className="w-1/3 align-top max-sm:block max-sm:w-full p-3 max-sm:p-2">
                 <div className="mb-4 font-bold">Billed To</div>
                 <div className="mb-1 font-medium">
                   {formData.invoiceTo.company}
                 </div>
+                <PartyDetails party={formData.invoiceTo} />
               </td>
             </tr>
           </tbody>
