@@ -153,4 +153,4 @@ bun run cf-typegen
 
 ## License
 
-The source is public at https://github.com/irshadnazree/just-invoicing-things. No license file has been added yet.
+[MIT](LICENSE). The source is at https://github.com/irshadnazree/just-invoicing-things.
