@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as InvoiceIndexRouteImport } from './routes/invoice/index'
 import { Route as InvoiceInvoiceRouteImport } from './routes/invoice/$invoice'
 import { Route as InvoicePreviewRouteImport } from './routes/invoice/preview'
@@ -21,6 +22,11 @@ import { Route as QuotationPreviewRouteImport } from './routes/quotation/preview
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InvoiceIndexRoute = InvoiceIndexRouteImport.update({
@@ -61,6 +67,7 @@ const QuotationPreviewRoute = QuotationPreviewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
   '/invoice/$invoice': typeof InvoiceInvoiceRoute
   '/invoice/preview': typeof InvoicePreviewRoute
   '/invoice/receipt': typeof InvoiceReceiptRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
   '/invoice/$invoice': typeof InvoiceInvoiceRoute
   '/invoice/preview': typeof InvoicePreviewRoute
   '/invoice/receipt': typeof InvoiceReceiptRoute
@@ -82,6 +90,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
   '/invoice/$invoice': typeof InvoiceInvoiceRoute
   '/invoice/preview': typeof InvoicePreviewRoute
   '/invoice/receipt': typeof InvoiceReceiptRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/privacy'
     | '/invoice/$invoice'
     | '/invoice/preview'
     | '/invoice/receipt'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/privacy'
     | '/invoice/$invoice'
     | '/invoice/preview'
     | '/invoice/receipt'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/privacy'
     | '/invoice/$invoice'
     | '/invoice/preview'
     | '/invoice/receipt'
@@ -125,6 +137,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PrivacyRoute: typeof PrivacyRoute
   InvoiceInvoiceRoute: typeof InvoiceInvoiceRoute
   InvoicePreviewRoute: typeof InvoicePreviewRoute
   InvoiceReceiptRoute: typeof InvoiceReceiptRoute
@@ -141,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invoice/': {
@@ -197,6 +217,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PrivacyRoute: PrivacyRoute,
   InvoiceInvoiceRoute: InvoiceInvoiceRoute,
   InvoicePreviewRoute: InvoicePreviewRoute,
   InvoiceReceiptRoute: InvoiceReceiptRoute,

@@ -15,7 +15,7 @@ Create, read and update quotations and invoices through the page API instead of 
 ## Layout
 
 - `src/routes/`: file-based routes (TanStack Router). Keep them thin: define the route and render a feature page; the dashboard route also maps invoices and quotations into `DashboardDocument`s.
-- `src/features/<feature>/`: one folder per product area (`dashboard`, `invoice`, `quotation`) with its pages, store, types, storage and logic side by side, plus a `components/` subfolder for its editor sections.
+- `src/features/<feature>/`: one folder per product area (`dashboard`, `invoice`, `privacy`, `quotation`) with its pages, store, types, storage and logic side by side, plus a `components/` subfolder for its editor sections.
 - `src/shared/components/`: UI used by more than one feature: navbar, footer, page header, save status, not-found page, `use-navigation-warning`, the list views in `history/`, the `LineItemEditor`, and the printed-document parts in `document/` (`DocumentPreviewPage`, `DocumentItemRow`, `DocumentTotalRow`).
 - `src/shared/lib/`: non-UI helpers used by more than one feature: `utils` (`cn`, currency formatting, totals, JSON export, print file names), `print`, `date-input`, `id-helpers`, `storage-helpers`, `backup` (whole-app backup file and merge-restore; each feature's `storage.ts` exports its `BackupCollection`) and `types`.
 - `src/agent/`: the scripting API and WebMCP tools.
@@ -37,3 +37,4 @@ Create, read and update quotations and invoices through the page API instead of 
 ## Decisions
 
 - PDF output uses browser printing, not a PDF library. See `docs/adr/0001-pdf-via-browser-print.md` for the rationale, when to revisit pdfcn, and the queued print-flow improvements.
+- The privacy notice (`src/features/privacy/privacy-page.tsx`, English and Bahasa Malaysia) describes what the app and Cloudflare do with data. Anything that sends data off the device (analytics, sync, error reporting), turns Workers Logs on, or adds a way to read documents must update both languages in the same commit.
