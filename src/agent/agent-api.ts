@@ -41,6 +41,7 @@ WRITE (returns the saved document's summary and totals)
   justInvoicingThings.createInvoice({
     invoiceTo: "Client Sdn Bhd", invoiceFrom: "My Studio", invoiceDate: "2026-12-15",
     invoiceId?: "INV-2026-007", bankAccount?: "...", reductionAmount?: 0,
+    dueDate?: "2026-12-29", paymentTerms?: "Payment within 14 days",
     taxRate?: 8, taxExempt?: true,   SST-registered sellers only (needs invoiceFrom.sstNumber)
     items: [{ name: "Design", details: ["Landing page"], code?: "D1", quantity: 1, rate: 2500 }]
   }, { open: "none" | "edit" | "preview" })
@@ -269,6 +270,8 @@ const INVOICE_PROPERTIES = {
     description: "Invoice number; the next INV-YYYY-NNN when omitted",
   },
   invoiceDate: DATE_SCHEMA,
+  dueDate: { type: "string", description: 'YYYY-MM-DD, or "" for none' },
+  paymentTerms: { type: "string" },
   invoiceFrom: { ...SELLER_SCHEMA, description: "Who is billing" },
   invoiceTo: { ...COMPANY_SCHEMA, description: "The client" },
   bankAccount: { type: "string" },

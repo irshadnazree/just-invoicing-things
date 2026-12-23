@@ -26,6 +26,18 @@ export function getNextInvoiceId(): string {
   );
 }
 
+/** Whether an invoice other than `id` already carries this number. */
+export function isInvoiceNumberTaken(invoiceId: string, id: string): boolean {
+  const wanted = invoiceId.trim().toUpperCase();
+  return (
+    wanted !== "" &&
+    loadInvoicesFromStorage().some(
+      (invoice) =>
+        invoice.id !== id && invoice.invoiceId.trim().toUpperCase() === wanted
+    )
+  );
+}
+
 export function generateId(formData: InvoiceFormData): InvoiceFormData {
   const today = new Date().toISOString().split("T")[0];
 
@@ -96,6 +108,8 @@ const storedInvoiceSchema = z.looseObject({
   reductionAmount: z.number().optional(),
   taxRate: z.number().optional(),
   taxExempt: z.boolean().optional(),
+  dueDate: z.string().optional(),
+  paymentTerms: z.string().optional(),
 });
 
 /** Loose check for an invoice read from a backup file: the fields the app reads without a fallback. */

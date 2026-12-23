@@ -181,6 +181,8 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
         // WARNING: A file without tax fields must not inherit the open invoice's
         taxRate: jsonData.taxRate,
         taxExempt: jsonData.taxExempt,
+        dueDate: jsonData.dueDate,
+        paymentTerms: jsonData.paymentTerms,
         invoiceFrom: jsonData.invoiceFrom ?? state.formData.invoiceFrom,
         invoiceTo: jsonData.invoiceTo ?? state.formData.invoiceTo,
       };

@@ -51,6 +51,8 @@ Invoice (needs `invoiceTo` or at least one item):
 {
   invoiceId: "INV-2026-007",        // optional; next INV-YYYY-NNN when omitted
   invoiceDate: "2026-12-15",
+  dueDate: "2026-12-29",             // optional; "" removes it
+  paymentTerms: "Within 14 days",    // optional
   invoiceFrom: "My Studio",          // who is billing; may carry sstNumber
   invoiceTo: "Client Sdn Bhd",       // the client
   bankAccount: "Maybank 1234567890", // optional, printed on the invoice

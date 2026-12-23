@@ -26,6 +26,9 @@ export type InvoiceFormData = {
   updatedAt: string;
   invoiceId: string;
   invoiceDate: string;
+  /** `YYYY-MM-DD`, or empty when the invoice has none */
+  dueDate?: string;
+  paymentTerms?: string;
   bankAccount: string;
   invoiceFrom: CompanyInfo;
   invoiceTo: CompanyInfo;

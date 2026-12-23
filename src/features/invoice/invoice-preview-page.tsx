@@ -69,6 +69,18 @@ export function InvoicePreviewPage() {
                   <div className="font-bold">Invoice Date</div>
                   <div>{formData.invoiceDate}</div>
                 </div>
+                {formData.dueDate && (
+                  <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1">
+                    <div className="font-bold">Due Date</div>
+                    <div>{formData.dueDate}</div>
+                  </div>
+                )}
+                {formData.paymentTerms?.trim() && (
+                  <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1">
+                    <div className="font-bold">Payment Terms</div>
+                    <div>{formData.paymentTerms}</div>
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                   <div className="font-bold">Bank Account Number</div>
                   <div>{formData.bankAccount}</div>

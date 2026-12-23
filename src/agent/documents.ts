@@ -108,6 +108,8 @@ const invoiceInput = z
     ...exportOnly,
     invoiceId: z.string().trim().min(1).optional(),
     invoiceDate: date.optional(),
+    dueDate: z.union([z.literal(""), date]).optional(),
+    paymentTerms: z.string().optional(),
     invoiceFrom: seller.optional(),
     invoiceTo: company.optional(),
     bankAccount: z.string().optional(),
