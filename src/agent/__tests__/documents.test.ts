@@ -127,10 +127,10 @@ describe("issued invoices and notes", () => {
 });
 
 describe("default quotation terms", () => {
-  it("describes a deposit as part payment unless terms are given", () => {
-    expect(createQuotation({ projectTitle: "A" }).terms[0]).toContain(
-      "part payment"
-    );
+  it("says what happens to a deposit unless terms are given", () => {
+    const [term] = createQuotation({ projectTitle: "A" }).terms;
+    expect(term).toContain("part payment");
+    expect(term).toContain("keep a reasonable amount");
     expect(createQuotation({ projectTitle: "B", terms: [] }).terms).toEqual([]);
   });
 });

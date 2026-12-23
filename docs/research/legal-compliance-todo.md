@@ -66,7 +66,7 @@ Required once yearly takings pass RM100k for services or RM150k for goods.
 
 ## Low
 
-- [x] Quotations (#11): add a "Valid until" date and an acceptance block (name, signature, date). Make the default terms describe the deposit as part payment.
+- [x] Quotations (#11): add a "Valid until" date and an acceptance block (name, signature, date). Make the default terms describe the deposit as part payment. _Since 2026-12-23 the default also lets the seller keep a reasonable amount if the client cancels (option B in `legal-followup-deposits.md`)._
 - [x] Add an optional due date and payment terms to invoices (#14).
 - [x] Generate the amount-in-words currency name from the currency code instead of hard-coding it (#13; also queued in ADR 0001).
 - [ ] Optionally offer BM labels (#12). _Not built. The law accepts English records._

@@ -17,9 +17,9 @@ import type {
 } from "@/features/quotation/types";
 import { generateRandomString } from "@/shared/lib/id-helpers";
 
-// WARNING: Calling a deposit part payment means it is generally refundable if the client cancels
+// WARNING: Legal wording, chosen from docs/research/legal-followup-deposits.md section 3.2 (option B)
 const DEFAULT_TERMS = [
-  "Any deposit is part payment of the total price and will be credited against the final invoice.",
+  "Any deposit is part payment of the total price and also secures your commitment to the project. It will be credited against the final invoice. If you cancel after accepting this quotation, we may keep a reasonable amount from the deposit to cover our loss, including work done and time reserved for you, and will refund the balance.",
 ];
 
 export const initialFormData: QuotationFormData = {

@@ -60,7 +60,7 @@ WRITE (returns the saved document's summary and totals)
   justInvoicingThings.open(kind, idOrNumber, "edit" | "preview")
 
 Missing numbers continue from the highest INV- / CRN- / DBN- / QUO-YYYY-NNN used this year; dates default to today.
-Omitted quotation terms get one default term: the deposit is part payment. Pass terms: [] for none.
+Omitted quotation terms get one default term: the deposit is part payment, and a reasonable part may be kept if the client cancels. Pass terms: [] for none.
 Every amount is in Malaysian ringgit (RM); currency is optional and only "RM" or "MYR" is accepted.
 Companies may be a string or { company, address?, registrationNumber?, tin?, email?, phone? }; invoiceFrom
 also takes sstNumber?. Only filled details print. A given company replaces that whole party, details included.
